@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Articles - Englishion</title>
+  <link rel="stylesheet" th:href="@{/resources/css/tailwind.min.css}">
+  <link rel="stylesheet" th:href="@{/resources/css/font-awesome.min.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --secondary: #10b981;
+      --accent: #f97316;
+      --dark: #1e293b;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+    .article-card {
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .article-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    .article-card img {
+      transition: transform 0.5s ease;
+      border-radius: 1rem 1rem 0 0;
+    }
+    .article-card:hover img {
+      transform: scale(1.05);
+    }
+    .reading-time {
+      background-color: rgba(59, 130, 246, 0.1);
+    }
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .level-badge-beginner {
+      background-color: #10b981;
+      color: white;
+    }
+    .level-badge-intermediate {
+      background-color: #f59e0b;
+      color: white;
+    }
+    .level-badge-advanced {
+      background-color: #ef4444;
+      color: white;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      border: none;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen">
+<!-- 导航栏 -->
+<nav id="navbar" class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-lg shadow-md transition-all duration-300">
+  <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+    <a th:href="@{/}" class="flex items-center space-x-2">
+      <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-2 rounded-lg shadow-lg">
+        <i class="fa fa-language text-xl"></i>
+      </div>
+      <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">Englishion</span>
+    </a>
+
+    <div class="hidden md:flex items-center space-x-8">
+      <a th:href="@{/}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Home</a>
+      <a th:href="@{/word/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Word Learning</a>
+      <a th:href="@{/phrase/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Phrase Learning</a>
+      <a th:href="@{/sentence/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Sentence Learning</a>
+      <a th:href="@{/article/detail}" class="nav-link font-medium text-blue-500 border-b-2 border-blue-500 pb-1">English Articles</a>
+      <a th:href="@{/game/game_list}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Fun Games</a>
+
+      <!-- 用户操作区 -->
+      <div class="flex items-center space-x-4">
+        <div th:if="${session.user == null}">
+          <a th:href="@{/user/login}" class="px-4 py-2 rounded-lg text-blue-500 border border-blue-500 hover:bg-blue-500/5 transition-all duration-300">Login</a>
+            <a th:href="@{/user/register}" class="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:shadow-lg transition-all duration-300">Register</a>
+        </div>
+        <div th:if="${session.user != null}" class="relative group">
+          <button class="px-4 py-2 rounded-lg bg-gray-100/80 backdrop-blur hover:bg-gray-200 transition-all duration-300 flex items-center space-x-2 shadow-sm">
+            <i class="fa fa-user-circle text-primary"></i>
+            <span th:text="${session.user.nickname}"></span>
+            <i class="fa fa-angle-down"></i>
+          </button>
+          <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block z-10">
+            <a th:href="@{/user/center}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-user mr-2"></i>Profile
+            </a>
+            <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-cog mr-2"></i>Admin Panel
+            </a>
+            <a th:href="@{/user/logout}" class="block px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-sign-out mr-2"></i>Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 移动端菜单按钮 -->
+    <button id="menuBtn" class="md:hidden text-dark">
+      <i class="fa fa-bars text-2xl"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- 移动端导航菜单 -->
+<div id="mobileMenu" class="hidden md:hidden bg-white shadow-lg absolute w-full z-40">
+  <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+    <a th:href="@{/}" class="py-2 font-medium text-dark hover:text-primary">Home</a>
+    <a th:href="@{/word/detail}" class="py-2 font-medium text-dark hover:text-primary">Word Learning</a>
+    <a th:href="@{/phrase/detail}" class="py-2 font-medium text-dark hover:text-primary">Phrase Learning</a>
+    <a th:href="@{/sentence/detail}" class="py-2 font-medium text-dark hover:text-primary">Sentence Learning</a>
+    <a th:href="@{/article/detail}" class="py-2 font-medium text-primary">English Articles</a>
+    <a th:href="@{/game/game_list}" class="py-2 font-medium text-dark hover:text-primary">Fun Games</a>
+    <!-- 用户操作区 - 移动端 -->
+    <div th:if="${session.user == null}" class="flex flex-col space-y-2 pt-2 border-t border-gray-100">
+      <a th:href="@{/user/login}" class="py-2 px-4 rounded-lg text-center text-primary border border-primary">Login</a>
+      <a th:href="@{/user/register}" class="py-2 px-4 rounded-lg text-center bg-primary text-white">Register</a>
+    </div>
+    <div th:if="${session.user != null}" class="pt-2 border-t border-gray-100">
+      <div class="bg-gray-100 p-3 rounded-lg mb-3">
+        <div class="flex items-center space-x-3">
+          <div class="bg-primary/20 p-2 rounded-full">
+            <i class="fa fa-user-circle text-primary"></i>
+          </div>
+          <div>
+            <div class="font-medium" th:text="${session.user.nickname}"></div>
+            <div class="text-xs text-gray-500" th:text="${session.user.username}"></div>
+          </div>
+        </div>
+      </div>
+      <a th:href="@{/user/center}" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-user mr-2"></i>Profile
+      </a>
+      <a th:href="@{/user/logout}" class="block py-2 px-4 text-red-600 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-sign-out mr-2"></i>Logout
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 主内容区 -->
+<section class="pt-28 pb-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h1 class="text-3xl md:text-4xl font-bold mb-4 text-white drop-shadow-lg">English Articles</h1>
+      <p class="text-white/90 max-w-2xl mx-auto">Read selected English articles to improve reading comprehension and vocabulary</p>
+    </div>
+
+    <!-- 筛选区 -->
+    <div class="bg-white/90 backdrop-blur-lg rounded-xl shadow-lg p-6 mb-10 transform hover:shadow-xl transition-all duration-300">
+      <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+        <div class="flex flex-wrap gap-2">
+          <button class="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg text-sm shadow-md hover:shadow-lg transition-all duration-300">All Articles</button>
+          <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">News Reports</button>
+          <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">Science Knowledge</button>
+          <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">Life Tips</button>
+          <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">Cultural Customs</button>
+          <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">Celebrity Stories</button>
+        </div>
+
+        <div class="flex gap-3 w-full md:w-auto">
+          <select id="levelFilter" class="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none w-full md:w-auto transition-all duration-300">
+            <option value="all">All Levels</option>
+            <option value="easy">Easy (A1-A2)</option>
+            <option value="medium">Medium (B1-B2)</option>
+            <option value="hard">Difficult (C1-C2)</option>
+          </select>
+          <select id="sortFilter" class="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none w-full md:w-auto transition-all duration-300">
+            <option value="latest">Latest</option>
+            <option value="popular">Most Popular</option>
+            <option value="difficulty-asc">Difficulty Ascending</option>
+            <option value="difficulty-desc">Difficulty Descending</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 文章列表 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- 文章卡片 - 从数据库加载 -->
+      <div class="bg-white rounded-xl shadow-md overflow-hidden article-card" th:each="article : ${articles}">
+        <div class="relative h-48 overflow-hidden">
+          <img th:src="${article.imageUrl}" alt="文章图片" class="w-full h-full object-cover">
+          <div class="absolute top-4 left-4">
+            <span class="px-3 py-1 bg-primary text-white rounded-full text-sm" th:text="${article.category}"></span>
+          </div>
+          <div class="absolute top-4 right-4">
+                            <span class="px-3 py-1 bg-blue-500/90 text-white rounded-full text-sm flex items-center gap-1 shadow-md">
+                                <i class="fa fa-clock-o"></i>
+                                <span th:text="${article.readingTime + ' min'}"></span>
+                            </span>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div class="flex items-center gap-3 text-sm mb-3">
+          <span class="text-gray-500" th:text="${article.publishDate}"></span>
+            <span>
+              <span th:switch="${article.level}">
+                <span th:case="1" class="level-badge level-badge-beginner">Beginner</span>
+                <span th:case="2" class="level-badge level-badge-intermediate">Intermediate</span>
+                <span th:case="3" class="level-badge level-badge-advanced">Advanced</span>
+                <span th:case="*" class="level-badge level-badge-intermediate">Intermediate</span>
+              </span>
+            </span>
+        </div>
+
+          <h3 class="text-xl font-bold mb-3 line-clamp-2" th:text="${article.title}"></h3>
+
+          <p class="text-gray-600 mb-4 line-clamp-3" th:text="${article.summary}"></p>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1 text-gray-500 text-sm">
+              <i class="fa fa-eye"></i>
+              <span th:text="${article.viewCount}"></span>
+              <span class="mx-1">•</span>
+              <i class="fa fa-bookmark-o"></i>
+              <span th:text="${article.saveCount}"></span>
+            </div>
+
+            <a th:href="@{'/article/' + ${article.id}}" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-lg font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-1">
+              <span>Read Full Article</span>
+              <i class="fa fa-angle-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分页 -->
+    <div class="mt-12 flex justify-center">
+      <nav class="flex items-center gap-2 bg-white/80 backdrop-blur-lg p-2 rounded-xl shadow-md">
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50" disabled>
+          <i class="fa fa-angle-left"></i>
+        </button>
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md">1</button>
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">2</button>
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">3</button>
+        <span>...</span>
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">5</button>
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">
+          <i class="fa fa-angle-right"></i>
+        </button>
+      </nav>
+    </div>
+    
+    <!-- 错误消息显示 -->
+    <div th:if="${errorMessage != null}" class="mt-8 bg-white/90 backdrop-blur-lg p-4 rounded-lg border-l-4 border-red-500 shadow-md">
+      <div class="flex items-center gap-3">
+        <i class="fa fa-exclamation-circle text-red-500 text-xl"></i>
+        <p class="text-red-700" th:text="${errorMessage}"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 底部 -->
+<footer class="bg-dark/95 text-white py-12 backdrop-blur-md">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center space-x-2 mb-6">
+          <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-2 rounded-lg shadow-lg">
+            <i class="fa fa-language text-xl"></i>
+          </div>
+          <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">Englishion</span>
+        </div>
+        <p class="text-gray-400 mb-6">Making English learning simple and fun</p>
+        <div class="flex space-x-4">
+          <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-facebook"></i></a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-twitter"></i></a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-instagram"></i></a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold mb-6">Quick Links</h3>
+        <ul class="space-y-3">
+          <li><a th:href="@{/}" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
+          <li><a th:href="@{/word/detail}" class="text-gray-400 hover:text-white transition-colors">Word Learning</a></li>
+          <li><a th:href="@{/phrase/detail}" class="text-gray-400 hover:text-white transition-colors">Phrase Learning</a></li>
+          <li><a th:href="@{/sentence/detail}" class="text-gray-400 hover:text-white transition-colors">Sentence Learning</a></li>
+          <li><a th:href="@{/article/detail}" class="text-gray-400 hover:text-white transition-colors">English Articles</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold mb-6">Help & Support</h3>
+        <ul class="space-y-3">
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">FAQs</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Learning Guide</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold mb-6">Subscribe</h3>
+        <p class="text-gray-400 mb-4">Get the latest English learning resources and tips</p>
+        <div class="flex">
+          <input type="email" placeholder="Your email address" class="px-4 py-2 rounded-l-lg w-full focus:outline-none text-dark">
+          <button class="bg-primary hover:bg-primary/90 transition-colors px-4 py-2 rounded-r-lg">
+            <i class="fa fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-800 mt-10 pt-6 text-center text-gray-500">
+      <p>&copy; @2025 Englishion English Learning Platform. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  document.getElementById('menuBtn').addEventListener('click', function() {
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenu.classList.toggle('hidden');
+  });
+
+  // Level filter
+  document.getElementById('levelFilter').addEventListener('change', function() {
+    const level = this.value;
+    console.log('Selected level:', level);
+  });
+
+  // Sort filter
+  document.getElementById('sortFilter').addEventListener('change', function() {
+    const sort = this.value;
+    console.log('Selected sort:', sort);
+  });
+</script>
+</body>
+</html>

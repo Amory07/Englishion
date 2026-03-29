@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Article Detail - Englishion</title>
+  <link rel="stylesheet" th:href="@{/resources/css/tailwind.min.css}">
+  <link rel="stylesheet" th:href="@{/resources/css/font-awesome.min.css}">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --secondary: #10b981;
+      --accent: #f97316;
+      --dark: #1e293b;
+    }
+    .article-content p {
+      margin-bottom: 1.25rem;
+      line-height: 1.8;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+<!-- 导航栏 -->
+<nav id="navbar" class="fixed w-full top-0 z-50 bg-white shadow-md">
+  <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+    <a th:href="@{/}" class="flex items-center space-x-2">
+      <div class="bg-primary text-white p-2 rounded-lg">
+        <i class="fa fa-language text-xl"></i>
+      </div>
+      <span class="text-2xl font-bold text-primary">Englishion</span>
+    </a>
+
+    <div class="hidden md:flex items-center space-x-8">
+      <a th:href="@{/}" class="font-medium text-dark hover:text-primary transition-colors">Home</a>
+      <a th:href="@{/word/detail}" class="font-medium text-dark hover:text-primary transition-colors">Word Learning</a>
+      <a th:href="@{/phrase/detail}" class="font-medium text-dark hover:text-primary transition-colors">Phrase Learning</a>
+      <a th:href="@{/sentence/detail}" class="font-medium text-dark hover:text-primary transition-colors">Sentence Learning</a>
+      <a th:href="@{/article/detail}" class="font-medium text-primary border-b-2 border-primary pb-1">English Articles</a>
+      <a th:href="@{/game/game_list}" class="font-medium text-dark hover:text-primary transition-colors">Fun Games</a>
+
+      <!-- 用户操作区 -->
+      <div class="flex items-center space-x-4">
+        <div th:if="${session.user == null}">
+          <a th:href="@{/user/login}" class="px-4 py-2 rounded-lg text-primary border border-primary hover:bg-primary/5 transition-colors">Login</a>
+          <a th:href="@{/user/register}" class="px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors">Register</a>
+        </div>
+        <div th:if="${session.user != null}" class="relative group">
+          <button class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors flex items-center space-x-2">
+            <i class="fa fa-user-circle text-primary"></i>
+            <span th:text="${session.user.nickname}"></span>
+            <i class="fa fa-angle-down"></i>
+          </button>
+          <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block z-10">
+            <a th:href="@{/user/center}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-user mr-2"></i>Profile
+            </a>
+            <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-cog mr-2"></i>Admin Panel
+            </a>
+            <a th:href="@{/user/logout}" class="block px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-sign-out mr-2"></i>Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 移动端菜单按钮 -->
+    <button id="menuBtn" class="md:hidden text-dark">
+      <i class="fa fa-bars text-2xl"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- 移动端导航菜单 -->
+<div id="mobileMenu" class="hidden md:hidden bg-white shadow-lg absolute w-full z-40">
+  <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+    <a th:href="@{/}" class="py-2 font-medium text-dark hover:text-primary">Home</a>
+    <a th:href="@{/word/detail}" class="py-2 font-medium text-dark hover:text-primary">Word Learning</a>
+    <a th:href="@{/phrase/detail}" class="py-2 font-medium text-dark hover:text-primary">Phrase Learning</a>
+    <a th:href="@{/sentence/detail}" class="py-2 font-medium text-dark hover:text-primary">Sentence Learning</a>
+    <a th:href="@{/article/detail}" class="py-2 font-medium text-primary">English Articles</a>
+    <a th:href="@{/game/game_list}" class="py-2 font-medium text-dark hover:text-primary">Fun Games</a>
+    <!-- 用户操作区 - 移动端 -->
+    <div th:if="${session.user == null}" class="flex flex-col space-y-2 pt-2 border-t border-gray-100">
+      <a th:href="@{/user/login}" class="py-2 px-4 rounded-lg text-center text-primary border border-primary">Login</a>
+      <a th:href="@{/user/register}" class="py-2 px-4 rounded-lg text-center bg-primary text-white">Register</a>
+    </div>
+    <div th:if="${session.user != null}" class="pt-2 border-t border-gray-100">
+      <div class="bg-gray-100 p-3 rounded-lg mb-3">
+        <div class="flex items-center space-x-3">
+          <div class="bg-primary/20 p-2 rounded-full">
+            <i class="fa fa-user-circle text-primary"></i>
+          </div>
+          <div>
+            <p th:text="${session.user.nickname}" class="font-medium text-dark"></p>
+            <p th:text="${session.user.email}" class="text-sm text-gray-500"></p>
+          </div>
+        </div>
+      </div>
+      <a th:href="@{/user/center}" class="py-2 px-4 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-user mr-2"></i>Profile
+      </a>
+      <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="py-2 px-4 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-cog mr-2"></i>Admin Panel
+      </a>
+      <a th:href="@{/user/logout}" class="py-2 px-4 text-red-600 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-sign-out mr-2"></i>Logout
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 主要内容 -->
+<main class="container mx-auto px-4 pt-28 pb-16">
+  <div class="max-w-3xl mx-auto">
+    <!-- 返回按钮 -->
+    <div class="mb-6">
+      <a th:href="@{/article/detail}" class="inline-flex items-center text-primary hover:text-primary/80 transition-colors">
+        <i class="fa fa-arrow-left mr-2"></i>
+        <span>返回文章列表</span>
+      </a>
+    </div>
+    
+    <!-- 文章详情卡片 -->
+    <div class="bg-white rounded-xl overflow-hidden card-shadow">
+      <div th:if="${article != null}">
+        <!-- 文章图片 -->
+        <div th:if="${article.imageUrl != null and not article.imageUrl.isEmpty()}" class="w-full h-64 sm:h-80 md:h-96 relative">
+          <img th:src="@{${article.imageUrl}}" alt="Article Image" class="w-full h-full object-cover">
+        </div>
+        
+        <!-- 文章内容 -->
+        <div class="p-8">
+          <!-- 文章标题和元信息 -->
+          <h1 th:text="${article.title}" class="text-3xl sm:text-4xl font-bold text-dark mb-4"></h1>
+          
+          <div class="flex flex-wrap items-center text-gray-500 mb-6 gap-y-2">
+            <span class="flex items-center mr-6">
+              <i class="fa fa-calendar mr-2"></i>
+              <span th:text="${article.createTime}"></span>
+            </span>
+            <span class="flex items-center mr-6">
+              <i class="fa fa-eye mr-2"></i>
+              <span th:text="${article.viewCount}"></span>
+            </span>
+            <span class="flex items-center">
+              <i class="fa fa-comment mr-2"></i>
+              <span th:text="${article.commentCount}"></span>
+            </span>
+            <span class="ml-auto">
+              <span th:text="${article.category}" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm"></span>
+            </span>
+          </div>
+          
+          <!-- 文章摘要 -->
+          <div th:if="${article.summary != null and not article.summary.isEmpty()}" class="mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-primary">
+            <h3 class="text-lg font-semibold text-dark mb-2">摘要</h3>
+            <p th:text="${article.summary}" class="text-gray-700"></p>
+          </div>
+          
+          <!-- 文章正文 -->
+          <div class="article-content text-gray-700 mb-8">
+            <div th:utext="${article.content}"></div>
+          </div>
+          
+          <!-- 文章操作区 -->
+          <div class="mt-8 pt-6 border-t border-gray-200">
+            <div class="flex flex-wrap gap-4 mb-6">
+              <button id="likeBtn" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors flex items-center">
+                <i class="fa fa-thumbs-up mr-2"></i>
+                <span>点赞</span>
+              </button>
+              <button id="bookmarkBtn" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors flex items-center">
+                <i class="fa fa-bookmark mr-2"></i>
+                <span>收藏</span>
+              </button>
+              <button id="shareBtn" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors flex items-center">
+                <i class="fa fa-share-alt mr-2"></i>
+                <span>分享</span>
+              </button>
+            </div>
+            
+            <!-- 文章标签 -->
+            <div th:if="${article.tags != null and not article.tags.isEmpty()}">
+              <h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">标签</h3>
+              <div class="flex flex-wrap gap-2">
+                <span th:each="tag : ${#strings.split(article.tags, ',')}" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm">
+                  <span th:text="${tag}"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div th:unless="${article != null}">
+        <div class="text-center py-16 px-4">
+          <i class="fa fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
+          <h3 class="text-xl font-semibold text-dark mb-2">文章不存在</h3>
+          <p class="text-gray-500">请检查文章ID是否正确，或返回文章列表页面。</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 相关文章 -->
+    <div class="mt-12">
+      <h2 class="text-2xl font-bold text-dark mb-6">相关文章</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 相关文章卡片将由JavaScript动态加载 -->
+      </div>
+    </div>
+    
+    <!-- 评论区 -->
+    <div class="mt-12">
+      <h2 class="text-2xl font-bold text-dark mb-6">评论区</h2>
+      <div class="bg-white rounded-xl p-6 card-shadow">
+        <!-- 评论表单 -->
+        <div class="mb-8">
+          <h3 class="text-lg font-semibold text-dark mb-4">发表评论</h3>
+          <div th:if="${session.user == null}">
+            <p class="text-gray-500 mb-4">请先<a th:href="@{/user/login}" class="text-primary hover:underline">登录</a>后发表评论</p>
+          </div>
+          <div th:if="${session.user != null}">
+            <textarea class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" rows="4" placeholder="写下你的评论..."></textarea>
+            <div class="mt-4 text-right">
+              <button class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                发表评论
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 评论列表 -->
+        <div>
+          <h3 class="text-lg font-semibold text-dark mb-4">全部评论</h3>
+          <div class="text-center py-8 text-gray-500">
+            暂无评论，快来发表第一条评论吧！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 页脚 -->
+<footer class="bg-dark text-white py-10">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div>
+        <h3 class="text-xl font-bold mb-4">Englishion</h3>
+        <p class="text-gray-300 mb-4">提升英语阅读能力，拓展国际视野</p>
+        <div class="flex space-x-4">
+          <a href="#" class="text-gray-300 hover:text-white transition-colors">
+            <i class="fa fa-facebook"></i>
+          </a>
+          <a href="#" class="text-gray-300 hover:text-white transition-colors">
+            <i class="fa fa-twitter"></i>
+          </a>
+          <a href="#" class="text-gray-300 hover:text-white transition-colors">
+            <i class="fa fa-instagram"></i>
+          </a>
+          <a href="#" class="text-gray-300 hover:text-white transition-colors">
+            <i class="fa fa-github"></i>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+        <ul class="space-y-2">
+          <li><a th:href="@{/}" class="text-gray-300 hover:text-white transition-colors">首页</a></li>
+          <li><a th:href="@{/word/detail}" class="text-gray-300 hover:text-white transition-colors">单词学习</a></li>
+          <li><a th:href="@{/phrase/detail}" class="text-gray-300 hover:text-white transition-colors">词组学习</a></li>
+          <li><a th:href="@{/sentence/detail}" class="text-gray-300 hover:text-white transition-colors">句子学习</a></li>
+          <li><a th:href="@{/article/detail}" class="text-gray-300 hover:text-white transition-colors">英语文章</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold mb-4">联系我们</h3>
+        <ul class="space-y-2">
+          <li class="flex items-center">
+            <i class="fa fa-envelope mr-2"></i>
+            <span>contact@englishion.com</span>
+          </li>
+          <li class="flex items-center">
+            <i class="fa fa-phone mr-2"></i>
+            <span>+86 123 4567 8910</span>
+          </li>
+          <li class="flex items-center">
+            <i class="fa fa-map-marker mr-2"></i>
+            <span>北京市海淀区中关村科技园</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+      <p>&copy; 2025 Englishion. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 移动端菜单切换
+  document.getElementById('menuBtn').addEventListener('click', function() {
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenu.classList.toggle('hidden');
+  });
+  
+  // 页面滚动时导航栏样式调整
+  window.addEventListener('scroll', function() {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 10) {
+      navbar.classList.add('py-2');
+      navbar.classList.remove('py-4');
+    } else {
+      navbar.classList.add('py-4');
+      navbar.classList.remove('py-2');
+    }
+  });
+  
+  // 文章操作按钮事件
+  document.addEventListener('DOMContentLoaded', function() {
+    const likeBtn = document.getElementById('likeBtn');
+    const bookmarkBtn = document.getElementById('bookmarkBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    
+    if (likeBtn) {
+      likeBtn.addEventListener('click', function() {
+        // 模拟点赞操作
+        likeBtn.classList.toggle('text-primary');
+        likeBtn.classList.toggle('border-primary');
+        likeBtn.classList.toggle('bg-primary/5');
+      });
+    }
+    
+    if (bookmarkBtn) {
+      bookmarkBtn.addEventListener('click', function() {
+        // 模拟收藏操作
+        bookmarkBtn.classList.toggle('text-primary');
+        bookmarkBtn.classList.toggle('border-primary');
+        bookmarkBtn.classList.toggle('bg-primary/5');
+      });
+    }
+    
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function() {
+        // 模拟分享功能
+        alert('分享功能开发中');
+      });
+    }
+  });
+</script>
+</body>
+</html>

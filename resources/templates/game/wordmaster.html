@@ -1,0 +1,2409 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordMaster - Vocabulary Memory Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Tailwind 配置 - 白色极简风格 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#333333', // 主色调：深灰色
+                        secondary: '#666666', // 次要色：中灰色
+                        accent: '#0066CC', // 强调色：深蓝色
+                        light: '#F9F9F9', // 浅色背景
+                        dark: '#111111', // 深色文本
+                        neutral: '#999999', // 中性色
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 2px 8px rgba(0, 0, 0, 0.05)',
+                        'card-hover': '0 4px 12px rgba(0, 0, 0, 0.08)',
+                        'modal': '0 8px 24px rgba(0, 0, 0, 0.1)',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: 0 },
+                            '100%': { opacity: 1 },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: 0 },
+                            '100%': { transform: 'translateY(0)', opacity: 1 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-flip {
+                perspective: 1000px;
+                transform-style: preserve-3d;
+            }
+            .card-inner {
+                transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+                transform-style: preserve-3d;
+            }
+            .card-front, .card-back {
+                backface-visibility: hidden;
+            }
+            .card-back {
+                transform: rotateY(180deg);
+            }
+            .flipped .card-inner {
+                transform: rotateY(180deg);
+            }
+            .progress-ring-circle {
+                transition: stroke-dashoffset 0.35s;
+                transform: rotate(-90deg);
+                transform-origin: 50% 50%;
+            }
+            /* 自定义平滑过渡 */
+            .btn-hover {
+                transition: all 0.3s ease;
+            }
+            .btn-hover:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            }
+            /* 线条元素 */
+            .line-element {
+                @apply h-px bg-black opacity-20 my-6;
+            }
+            .vertical-line {
+                @apply w-px bg-black opacity-20 h-full absolute;
+            }
+            .diagonal-line {
+                @apply w-px bg-black opacity-20 absolute transform rotate-45;
+            }
+            /* 卡片悬浮效果 */
+            .card-zoom {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-zoom:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--tw-shadow-card-hover);
+            }
+            .card-zoom:active {
+                transform: translateY(-3px) scale(0.98);
+                transition: transform 0.1s ease;
+            }
+            /* 类别标签样式 */
+            .category-tag {
+                transition: all 0.2s ease;
+            }
+            .category-tag:hover, .category-tag.active {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            }
+            .category-tag.active {
+                background-color: #1f2937 !important;
+                color: white !important;
+                border-color: #1f2937 !important;
+            }
+
+            /* 强化选中态样式 */
+            button.category-btn.category-tag.active {
+                background-color: #1f2937 !important;
+                color: white !important;
+                border: 1px solid #1f2937 !important;
+            }
+            /* 自定义滚动条 */
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 4px;
+                height: 4px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #f1f1f1;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: #c1c1c1;
+                border-radius: 2px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #a1a1a1;
+            }
+        }
+    </style>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            min-height: 100vh;
+            font-weight: 300;
+        }
+        /* 页面切换动画 */
+        .page-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .page-enter {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .page-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* 滚动差分效果 */
+        .scroll-diff {
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        /* 自定义鼠标样式 */
+        #custom-cursor {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            border: 1px solid #000;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            transition: all 0.1s ease;
+            mix-blend-mode: difference;
+            opacity: 0;
+        }
+        /* 高密度布局 */
+        .dense-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        /* 线条装饰 */
+        .decorative-line {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="font-sans text-dark">
+    <!-- 自定义鼠标 -->
+    <div id="custom-cursor"></div>
+
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-light tracking-wide">WordMaster</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-2 text-neutral">
+                    <i class="fa fa-trophy text-accent"></i>
+                    <span id="total-score" class="font-medium">Total Score: 0</span>
+                </div>
+                <button id="settings-btn" class="p-2.5 rounded-full hover:bg-slate-50 transition-colors">
+                    <i class="fa fa-cog text-neutral"></i>
+                </button>
+                <button id="help-btn" class="p-2.5 rounded-full hover:bg-slate-50 transition-colors">
+                    <i class="fa fa-question text-neutral"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+        <!-- 欢迎界面 -->
+        <section id="welcome-screen" class="max-w-5xl mx-auto page-transition">
+            <!-- 装饰线条 -->
+            <div class="decorative-line w-1/4 h-px top-20 left-0"></div>
+            <div class="decorative-line w-px h-20 top-20 left-0"></div>
+            <div class="decorative-line w-1/4 h-px bottom-20 right-0"></div>
+            <div class="decorative-line w-px h-20 bottom-20 right-0"></div>
+            
+            <div class="py-16 text-center relative overflow-hidden rounded-3xl mb-12">
+                <!-- 背景装饰图不拦截点击，避免遮挡下面按钮 -->
+                <div class="absolute inset-0 opacity-20 overflow-hidden rounded-3xl pointer-events-none">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f7a4c36d4026497da5c4c3e401430498~tplv-a9rns2rl98-image.image?rcl=202509231417595D031AC791B4189DF405&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1761200289&amp;x-signature=QE6FU9ivpKv9NtEv3%2F0WTRxEWm4%3D" alt="Background" class="object-cover w-full h-full">
+                </div>
+                <div class="mb-8 animate-fade-in relative z-10">
+                <h2 class="text-4xl md:text-5xl font-light mb-6 tracking-wide">Vocabulary Memory Challenge</h2>
+                <div class="line-element w-32 mx-auto"></div>
+                <p class="text-lg text-neutral mt-6 mb-12 max-w-2xl mx-auto">Efficiently master various English vocabulary through fun interactive games and enhance your language skills</p>
+                
+                <!-- 词汇类别选择 -->
+                <div class="bg-white border border-gray-100 rounded-xl p-6 mb-12 max-w-3xl mx-auto">
+                    <h3 class="text-xl font-medium mb-6">Select Vocabulary Category</h3>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button class="category-btn category-tag px-4 py-2 bg-gray-800 text-white rounded-lg font-medium active text-sm" data-category="all">
+                            All Categories
+                        </button>
+                        <button class="category-btn category-tag px-4 py-2 bg-white text-gray-800 border border-gray-200 rounded-lg font-medium hover:bg-gray-50 text-sm" data-category="daily">
+                            Daily Life
+                        </button>
+                        <button class="category-btn category-tag px-4 py-2 bg-white text-gray-800 border border-gray-200 rounded-lg font-medium hover:bg-gray-50 text-sm" data-category="business">
+                            Business & Workplace
+                        </button>
+                        <button class="category-btn category-tag px-4 py-2 bg-white text-gray-800 border border-gray-200 rounded-lg font-medium hover:bg-gray-50 text-sm" data-category="academic">
+                            Academic & Education
+                        </button>
+                        <button class="category-btn category-tag px-4 py-2 bg-white text-gray-800 border border-gray-200 rounded-lg font-medium hover:bg-gray-50 text-sm" data-category="travel">
+                            Travel
+                        </button>
+                        <button class="category-btn category-tag px-4 py-2 bg-white text-gray-800 border border-gray-200 rounded-lg font-medium hover:bg-gray-50 text-sm" data-category="technology">
+                            Technology & Digital
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
+                    <div id="pairing-card" class="bg-white border border-gray-100 rounded-xl p-8 card-zoom relative overflow-hidden cursor-pointer hover:border-primary transition-all">
+                        <div class="absolute inset-0 opacity-25 overflow-hidden rounded-xl">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/2a4ac751ab8e437f9d1ff2981ada4d6a~tplv-a9rns2rl98-image.image?rcl=202509231425330A93B42E4A72E3B8A210&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1759213533&amp;x-signature=HW2u5yEbQVeN2Wu09Of3ciSW1H0%3D" alt="Background" class="object-cover w-full h-full">
+                        </div>
+                        <div class="relative z-10">
+                        <h3 class="text-xl font-medium mb-3 text-black">Word Pairing</h3>
+                        <p class="text-neutral text-black">Precisely match English words with their definitions to train your quick response abilities</p>
+                        </div>
+                    </div>
+                    <div id="spelling-card" class="bg-white border border-gray-100 rounded-xl p-8 card-zoom relative overflow-hidden cursor-pointer hover:border-primary transition-all">
+                        <div class="absolute inset-0 opacity-25 overflow-hidden rounded-xl">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/27dd5f95443948df96a528bc33faf34c~tplv-a9rns2rl98-image.image?rcl=20250923141115EE8C51C9F65B34A060F9&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1761199951&amp;x-signature=x72DVibJpZa%2FgNGXgogu88XpePg%3D" alt="Background" class="object-cover w-full h-full">
+                        </div>
+                        <div class="relative z-10">
+                        <h3 class="text-xl font-medium mb-3 text-black">Spelling Practice</h3>
+                        <p class="text-neutral text-black">Spell English words based on definitions to strengthen your spelling memory</p>
+                        </div>
+                    </div>
+                    <div id="quiz-card" class="bg-white border border-gray-100 rounded-xl p-8 card-zoom relative overflow-hidden cursor-pointer hover:border-primary transition-all">
+                        <div class="absolute inset-0 opacity-25 overflow-hidden rounded-xl">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/57511d8a22d44201a3a2c1476474ed9e~tplv-a9rns2rl98-image.image?rcl=20250923141115EE8C51C9F65B34A060F9&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1761199962&amp;x-signature=kfKX2MwyuIjiLTpnwfs%2BAi9H468%3D" alt="Background" class="object-cover w-full h-full">
+                        </div>
+                        <div class="relative z-10">
+                        <h3 class="text-xl font-medium mb-3 text-black">Quick Quiz</h3>
+                        <p class="text-neutral text-black">Time-limited quiz challenge to test your knowledge mastery speed and accuracy</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div>
+                    <button id="view-vocabulary" class="text-accent hover:text-accent/80 flex items-center gap-2 mx-auto text-lg font-medium">
+                        <i class="fa fa-book"></i>
+                        <span>View Complete Vocabulary List</span>
+                    </button>
+                </div>
+            </div>
+        </div></section>
+
+        <!-- 单词配对游戏 -->
+        <section id="pairing-game" class="hidden page-transition">
+            <div class="flex justify-between items-center mb-8">
+                <button id="back-from-pairing" class="flex items-center gap-2 text-neutral hover:text-dark transition-colors">
+                    <i class="fa fa-arrow-left"></i>
+                    <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                </button>
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2 text-primary font-medium">
+                        <i class="fa fa-check-circle"></i>
+                        <span id="pairing-matches">Matched: 0</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-neutral font-medium">
+                        <i class="fa fa-clock-o"></i>
+                        <span id="pairing-time">Time: 0s</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-xl p-8 mb-8">
+                <h2 class="text-3xl font-light mb-4">Word Pairing Challenge</h2>
+                <div class="line-element w-24"></div>
+                <p class="text-neutral mt-6 mb-8">Find English words and their corresponding definitions to test your vocabulary memory</p>
+                <div id="pairing-board" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 md:gap-4">
+                    <!-- 配对卡片将通过JS动态生成 -->
+                </div>
+            </div>
+            <div id="pairing-results" class="hidden bg-white border border-gray-100 rounded-xl p-8 text-center">
+                <div class="mb-6">
+                    <i class="fa fa-trophy text-6xl text-accent"></i>
+                </div>
+                <h3 class="text-3xl font-light mb-4">Congratulations on completing the challenge!</h3>
+                <p class="text-neutral mb-3 text-lg">You completed all pairings in <span id="final-pairing-time" class="font-medium">0</span> seconds</p>
+                <p class="text-neutral mb-8 text-lg">You earned <span id="pairing-score" class="font-medium text-accent">0</span> points</p>
+                <div class="flex justify-center gap-6">
+                    <button id="play-pairing-again" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        Play Again
+                    </button>
+                    <button id="back-to-home-from-pairing" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 拼写练习 -->
+        <section id="spelling-game" class="hidden page-transition">
+            <div class="flex justify-between items-center mb-8">
+                <button id="back-from-spelling" class="flex items-center gap-2 text-neutral hover:text-dark transition-colors">
+                    <i class="fa fa-arrow-left"></i>
+                    <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                </button>
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2 text-accent font-medium">
+                        <i class="fa fa-check-circle"></i>
+                        <span id="spelling-correct">Correct: 0</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-neutral font-medium">
+                        <i class="fa fa-times-circle"></i>
+                        <span id="spelling-wrong">Wrong: 0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-xl p-8 mb-8">
+                <h2 class="text-3xl font-light mb-4">Spelling Practice</h2>
+                <div class="line-element w-24"></div>
+                <p class="text-neutral mt-6 mb-8">Correctly spell the corresponding English word based on the definition</p>
+                <div class="mb-10">
+                    <div class="bg-gray-50 rounded-xl p-6 mb-6">
+                        <h3 class="text-xl font-medium mb-3">Definition:</h3>
+                        <p id="spelling-hint" class="text-2xl font-light">apple</p>
+                    </div>
+                    <div class="mb-6">
+                        <label for="spelling-input" class="block text-sm font-medium text-neutral mb-3">Please enter the English word:</label>
+                        <div class="flex gap-3">
+                            <input type="text" id="spelling-input" class="flex-1 px-5 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none transition-all text-lg" placeholder="Enter here...">
+                            <button id="check-spelling" class="px-6 py-3 bg-white text-primary border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+                                Check
+                            </button>
+                        </div>
+                    </div>
+                    <div id="spelling-feedback" class="hidden p-5 rounded-lg mb-6">
+                        <!-- 反馈信息将通过JS动态生成 -->
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="font-medium text-neutral">
+                            <span>Word Progress: <span id="spelling-current">1</span>/<span id="spelling-total">0</span></span>
+                        </div>
+                        <button id="next-spelling" class="px-6 py-3 bg-white text-primary border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors font-medium hidden">
+                            Next
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-2 mb-4">
+                    <div id="spelling-progress" class="bg-accent h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="spelling-results" class="hidden bg-white border border-gray-100 rounded-xl p-8 text-center">
+                <div class="mb-6">
+                    <i class="fa fa-check-circle text-6xl text-accent"></i>
+                </div>
+                <h3 class="text-3xl font-light mb-4">Practice Completed!</h3>
+                <p class="text-neutral mb-3 text-lg">Total Words: <span id="total-spelling-words" class="font-medium">0</span></p>
+                <p class="text-neutral mb-3 text-lg">Correct: <span id="final-spelling-correct" class="font-medium text-accent">0</span></p>
+                <p class="text-neutral mb-3 text-lg">Wrong: <span id="final-spelling-wrong" class="font-medium text-neutral">0</span></p>
+                <p class="text-neutral mb-3 text-lg">Accuracy: <span id="spelling-accuracy" class="font-medium">0%</span></p>
+                <div class="mb-8">
+                    <h4 class="font-medium text-xl mb-4">Misspelled Words Review:</h4>
+                    <div id="misspelled-words" class="flex flex-wrap gap-3 justify-center">
+                        <!-- 错误单词将通过JS动态生成 -->
+                    </div>
+                </div>
+                <div class="flex justify-center gap-6">
+                    <button id="play-spelling-again" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        Practice Again
+                    </button>
+                    <button id="back-to-home-from-spelling" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 快速测验 -->
+        <section id="quiz-game" class="hidden page-transition">
+            <div class="flex justify-between items-center mb-8">
+                <button id="back-from-quiz" class="flex items-center gap-2 text-neutral hover:text-dark transition-colors">
+                    <i class="fa fa-arrow-left"></i>
+                    <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                </button>
+                <div class="flex items-center gap-6">
+                    <div class="relative w-16 h-16">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#F1F5F9" stroke-width="2"></circle>
+                            <circle id="quiz-timer-circle" class="progress-ring-circle w-full h-full" cx="18" cy="18" r="16" fill="none" stroke="#333333" stroke-width="2" stroke-dasharray="100" stroke-dashoffset="0"></circle>
+                        </svg>
+                        <span id="quiz-timer" class="absolute inset-0 flex items-center justify-center text-lg font-medium">15s</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-accent font-medium">
+                        <i class="fa fa-star"></i>
+                        <span id="quiz-score">Score: 0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-xl p-8 mb-8">
+                <h2 class="text-3xl font-light mb-4">Quick Quiz</h2>
+                <div class="line-element w-24"></div>
+                <p class="text-neutral mt-6 mb-8">Choose the correct answers within the time limit to challenge your memory speed</p>
+                <div class="mb-10">
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <h3 class="text-xl font-medium mb-3">Question <span id="quiz-current">1</span>/<span id="quiz-total">0</span>:</h3>
+                        <p id="quiz-question" class="text-2xl font-light">What is the English word for "apple"?</p>
+                    </div>
+                    <div id="quiz-options" class="space-y-4 mb-8">
+                        <!-- 选项将通过JS动态生成 -->
+                    </div>
+                    <div id="quiz-feedback" class="hidden p-5 rounded-lg mb-6">
+                        <!-- 反馈信息将通过JS动态生成 -->
+                    </div>
+                    <button id="next-quiz" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors font-medium hidden w-full">
+                        Next Question
+                    </button>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-2 mb-4">
+                    <div id="quiz-progress" class="bg-accent h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="quiz-results" class="hidden bg-white border border-gray-100 rounded-xl p-8 text-center">
+                <div class="mb-6">
+                    <i class="fa fa-bar-chart text-6xl text-accent"></i>
+                </div>
+                <h3 class="text-3xl font-light mb-4">Quiz Completed!</h3>
+                <p class="text-neutral mb-3 text-lg">Total Questions: <span id="total-quiz-questions" class="font-medium">0</span></p>
+                <p class="text-neutral mb-3 text-lg">Correct: <span id="final-quiz-correct" class="font-medium text-accent">0</span></p>
+                <p class="text-neutral mb-3 text-lg">Wrong: <span id="final-quiz-wrong" class="font-medium text-neutral">0</span></p>
+                <p class="text-neutral mb-3 text-lg">Final Score: <span id="final-quiz-score" class="font-medium text-accent">0</span></p>
+                <div class="flex justify-center gap-6">
+                    <button id="play-quiz-again" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        Quiz Again
+                    </button>
+                    <button id="back-to-home-from-quiz" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 词汇表 -->
+        <section id="vocabulary-list" class="hidden page-transition">
+            <div class="flex justify-between items-center mb-8">
+                <button id="back-from-vocab" class="flex items-center gap-2 text-neutral hover:text-dark transition-colors">
+                    <i class="fa fa-arrow-left"></i>
+                    <a href="/modern_index" class="text-neutral hover:text-dark transition-colors">Back to Home</a>
+                </button>
+                <div class="relative">
+                    <input type="text" id="vocab-search" class="pl-12 pr-4 py-3 w-80 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none transition-all" placeholder="Search vocabulary...">
+                    <i class="fa fa-search absolute left-4 top-1/2 -translate-y-1/2 text-neutral"></i>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-xl p-8">
+                <h2 class="text-3xl font-light mb-8">Vocabulary List</h2>
+                <div class="mb-8">
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <button class="vocab-filter px-5 py-2.5 bg-primary text-white rounded-lg text-sm font-medium" data-category="all">All</button>
+                        <button class="vocab-filter px-5 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors" data-category="daily">Daily Life</button>
+                        <button class="vocab-filter px-5 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors" data-category="business">Business</button>
+                        <button class="vocab-filter px-5 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors" data-category="academic">Academic</button>
+                        <button class="vocab-filter px-5 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors" data-category="travel">Travel</button>
+                        <button class="vocab-filter px-5 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors" data-category="technology">Technology</button>
+                        <button id="add-custom-vocab-btn" class="vocab-filter px-5 py-2.5 bg-accent text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2">
+                            <i class="fa fa-plus"></i> Add Vocabulary
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-4 px-6 font-medium text-neutral text-lg">English Word</th>
+                                <th class="text-left py-4 px-6 font-medium text-neutral text-lg">Definition</th>
+                                <th class="text-left py-4 px-6 font-medium text-neutral text-lg">Category</th>
+                                <th class="text-left py-4 px-6 font-medium text-neutral text-lg">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vocab-table-body">
+                            <!-- 词汇表内容将通过JS动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 帮助模态框 -->
+        <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white border border-gray-100 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-modal">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-2xl font-light">Game Help</h3>
+                    <button id="close-help" class="text-neutral hover:text-dark p-2 rounded-full hover:bg-gray-50">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="mb-8">
+                        <h4 class="font-medium text-xl mb-3">Word Pairing</h4>
+                        <p class="text-neutral mb-3">In this mode, you need to pair English words with their corresponding definitions.</p>
+                        <p class="text-neutral">Click on cards to flip them, find matching English and definition pairs. The faster you complete, the higher your score.</p>
+                    </div>
+                    <div class="mb-8">
+                        <h4 class="font-medium text-xl mb-3">Spelling Practice</h4>
+                        <p class="text-neutral mb-3">Based on the definition, enter the correct English word in the input box.</p>
+                        <p class="text-neutral">The system will automatically check your spelling and provide feedback. After completing all words, you can review your mistakes.</p>
+                    </div>
+                    <div class="mb-8">
+                        <h4 class="font-medium text-xl mb-3">Quick Quiz</h4>
+                        <p class="text-neutral mb-3">Each question has 15 seconds to answer. Choose the correct answer from the options.</p>
+                        <p class="text-neutral">The faster you answer, the higher your score. Time out will be considered incorrect.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-xl mb-3">Vocabulary List</h4>
+                        <p class="text-neutral">You can view all words in the vocabulary list, filter by category or search for specific words.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置模态框 -->
+        <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white border border-gray-100 rounded-xl max-w-md w-full shadow-modal">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-2xl font-light">Settings</h3>
+                    <button id="close-settings" class="text-neutral hover:text-dark p-2 rounded-full hover:bg-gray-50">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-neutral mb-3">Game Difficulty</label>
+                        <select id="game-difficulty" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none">
+                            <option value="easy">Easy (Fewer Words)</option>
+                            <option value="medium" selected="">Medium (All Words)</option>
+                            <option value="hard">Hard (With Similar Word Distractions)</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-neutral mb-3">Quick Quiz Time Limit</label>
+                        <select id="quiz-time-limit" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none">
+                            <option value="10">10 seconds/question</option>
+                            <option value="15" selected="">15 seconds/question</option>
+                            <option value="20">20 seconds/question</option>
+                            <option value="30">30 seconds/question</option>
+                        </select>
+                    </div>
+                    <div class="mb-8">
+                        <label class="flex items-center gap-3">
+                            <input type="checkbox" id="sound-effects" class="rounded text-accent focus:ring-accent w-5 h-5" checked="">
+                            <span class="text-sm text-neutral">Enable Sound Effects</span>
+                        </label>
+                    </div>
+                    <button id="save-settings" class="w-full py-3 bg-white text-primary border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加自定义词汇模态框 -->
+        <div id="add-vocab-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white border border-gray-100 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-modal">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-2xl font-light text-accent">Add Custom Vocabulary</h3>
+                    <button id="close-add-vocab-modal" class="text-neutral hover:text-dark p-2 rounded-full hover:bg-gray-50">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <form id="custom-vocab-form" class="space-y-6">
+                        <!-- 英文单词和中文释义 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="custom-english" class="block text-sm font-medium text-neutral">English Word <span class="text-accent">*</span></label>
+                                <input type="text" id="custom-english" name="custom-english" class="w-full px-5 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none transition-all" placeholder="Enter English word" required="">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="custom-chinese" class="block text-sm font-medium text-neutral">Definition <span class="text-accent">*</span></label>
+                                <input type="text" id="custom-chinese" name="custom-chinese" class="w-full px-5 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none transition-all" placeholder="Enter definition" required="">
+                            </div>
+                        </div>
+
+                        <!-- 定义描述 -->
+                        <div class="space-y-2">
+                            <label for="custom-definition" class="block text-sm font-medium text-neutral">Detailed Definition</label>
+                            <textarea id="custom-definition" name="custom-definition" class="w-full px-5 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none transition-all" placeholder="Enter detailed definition" rows="3"></textarea>
+                        </div>
+
+                        <!-- 词汇类别 -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-neutral">Vocabulary Category</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                                <label class="flex flex-col items-center justify-center p-5 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-accent/50 transition-all category-option" data-category="daily">
+                                    <input type="radio" name="custom-category" value="daily" class="hidden" checked="">
+                                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-3">
+                                        <i class="fa fa-home text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">Daily Life</span>
+                                </label>
+                                <label class="flex flex-col items-center justify-center p-5 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-accent/50 transition-all category-option" data-category="business">
+                                    <input type="radio" name="custom-category" value="business" class="hidden">
+                                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-3">
+                                        <i class="fa fa-briefcase text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">Business</span>
+                                </label>
+                                <label class="flex flex-col items-center justify-center p-5 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-accent/50 transition-all category-option" data-category="academic">
+                                    <input type="radio" name="custom-category" value="academic" class="hidden">
+                                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-3">
+                                        <i class="fa fa-graduation-cap text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">Academic</span>
+                                </label>
+                                <label class="flex flex-col items-center justify-center p-5 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-accent/50 transition-all category-option" data-category="travel">
+                                    <input type="radio" name="custom-category" value="travel" class="hidden">
+                                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-3">
+                                        <i class="fa fa-plane text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">Travel</span>
+                                </label>
+                                <label class="flex flex-col items-center justify-center p-5 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-accent/50 transition-all category-option" data-category="technology">
+                                    <input type="radio" name="custom-category" value="technology" class="hidden">
+                                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-3">
+                                        <i class="fa fa-microchip text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">Technology</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="flex justify-between items-center pt-6">
+                            <div class="text-sm text-neutral">
+                                <i class="fa fa-info-circle mr-1"></i>
+                                <span>Fields marked with <span class="text-accent">*</span> are required</span>
+                            </div>
+                            <div class="flex gap-4">
+                                <button type="button" id="reset-form" class="px-6 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                                    Reset
+                                </button>
+                                <button type="submit" class="px-8 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center gap-2">
+                                    <i class="fa fa-plus"></i>
+                                    Add Vocabulary
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 删除确认模态框 -->
+        <div id="delete-confirm-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white border border-gray-100 rounded-xl max-w-md w-full shadow-modal">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-2xl font-light text-accent flex items-center gap-3">
+                        <i class="fa fa-exclamation-triangle"></i>
+                        Confirm Deletion
+                    </h3>
+                    <button id="close-delete-confirm" class="text-neutral hover:text-dark p-2 rounded-full hover:bg-gray-50">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="mb-8">
+                        <p class="text-lg text-neutral mb-6">Are you sure you want to delete the word <span id="delete-word-display" class="font-medium text-dark"></span>?</p>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <p class="text-neutral text-sm flex items-center gap-2">
+                                <i class="fa fa-info-circle"></i>
+                                <span>This action cannot be undone. The word will be permanently deleted.</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <button id="cancel-delete" class="flex-1 py-3 bg-white text-primary border border-gray-200 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button id="confirm-delete" class="flex-1 py-3 bg-accent text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                            <i class="fa fa-trash"></i>
+                            Confirm Deletion
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white mt-16 py-8 border-t border-gray-100">
+        <div class="container mx-auto px-6 text-center text-neutral text-sm">
+            <p class="font-medium">WordMaster - Vocabulary Memory Challenge © 2025</p>
+            <p class="mt-2">Master various English vocabulary efficiently through fun interactive games</p>
+        </div>
+    </footer>
+
+    <script>
+        // Common vocabulary data
+        const vocabularyData = [
+            // Daily Life category
+            { 
+                english: "Apple", 
+                chinese: "apple", 
+                definition: "A round fruit with red or green skin and firm white flesh",
+                category: "daily"
+            },
+            { 
+                english: "Banana", 
+                chinese: "banana", 
+                definition: "A long curved fruit which grows in clusters and has soft pulpy flesh and yellow skin when ripe",
+                category: "daily"
+            },
+            { 
+                english: "Orange", 
+                chinese: "orange", 
+                definition: "A round juicy citrus fruit with a tough bright reddish-yellow rind",
+                category: "daily"
+            },
+            { 
+                english: "House", 
+                chinese: "house", 
+                definition: "A building for human habitation, especially one that is lived in by a family or small group of people",
+                category: "daily"
+            },
+            { 
+                english: "Car", 
+                chinese: "car", 
+                definition: "A road vehicle, typically with four wheels, powered by an internal combustion engine or electric motor and able to carry a small number of people",
+                category: "daily"
+            },
+            { 
+                english: "Book", 
+                chinese: "book", 
+                definition: "A written or printed work consisting of pages glued or sewn together along one side and bound in covers",
+                category: "daily"
+            },
+            { 
+                english: "Computer", 
+                chinese: "computer", 
+                definition: "An electronic device for storing and processing data, typically in binary form, according to instructions given to it in a variable program",
+                category: "daily"
+            },
+            { 
+                english: "Phone", 
+                chinese: "phone", 
+                definition: "A device that converts sound into electrical signals that can be transmitted to other similar devices and then converts received signals back into sound",
+                category: "daily"
+            },
+            { 
+                english: "Television", 
+                chinese: "television", 
+                definition: "A system for transmitting visual images and sound that are reproduced on screens, chiefly used to broadcast programs for entertainment, information, and education",
+                category: "daily"
+            },
+            { 
+                english: "Refrigerator", 
+                chinese: "refrigerator", 
+                definition: "An appliance or compartment that is artificially kept cool and used to store food and drink",
+                category: "daily"
+            },
+            
+            // Business & Workplace category
+            { 
+                english: "Meeting", 
+                chinese: "meeting", 
+                definition: "An assembly of people for a particular purpose, especially for formal discussion",
+                category: "business"
+            },
+            { 
+                english: "Presentation", 
+                chinese: "presentation", 
+                definition: "The giving of something to someone, especially as part of a formal ceremony",
+                category: "business"
+            },
+            { 
+                english: "Negotiation", 
+                chinese: "negotiation", 
+                definition: "Discussion aimed at reaching an agreement",
+                category: "business"
+            },
+            { 
+                english: "Contract", 
+                chinese: "contract", 
+                definition: "A written or spoken agreement, especially one concerning employment, sales, or tenancy, that is intended to be enforceable by law",
+                category: "business"
+            },
+            { 
+                english: "Deadline", 
+                chinese: "deadline", 
+                definition: "The latest time or date by which something should be completed",
+                category: "business"
+            },
+            { 
+                english: "Budget", 
+                chinese: "budget", 
+                definition: "An estimate of income and expenditure for a set period of time",
+                category: "business"
+            },
+            { 
+                english: "Investment", 
+                chinese: "investment", 
+                definition: "The action or process of investing money for profit or material result",
+                category: "business"
+            },
+            { 
+                english: "Marketing", 
+                chinese: "marketing", 
+                definition: "The action or business of promoting and selling products or services, including market research and advertising",
+                category: "business"
+            },
+            { 
+                english: "Strategy", 
+                chinese: "strategy", 
+                definition: "A plan of action designed to achieve a long-term or overall aim",
+                category: "business"
+            },
+            { 
+                english: "Networking", 
+                chinese: "networking", 
+                definition: "The action or process of interacting with others to exchange information and develop professional or social contacts",
+                category: "business"
+            },
+            
+            // Academic & Education category
+            { 
+                english: "University", 
+                chinese: "university", 
+                definition: "An educational institution designed for instruction, examination, or both, of students in many branches of advanced learning, conferring degrees in various faculties",
+                category: "academic"
+            },
+            { 
+                english: "Professor", 
+                chinese: "professor", 
+                definition: "A teacher of the highest rank in a college or university",
+                category: "academic"
+            },
+            { 
+                english: "Student", 
+                chinese: "student", 
+                definition: "A person who is studying at a school or college",
+                category: "academic"
+            },
+            { 
+                english: "Lecture", 
+                chinese: "lecture", 
+                definition: "An educational talk to an audience, especially one of students in a university",
+                category: "academic"
+            },
+            { 
+                english: "Seminar", 
+                chinese: "seminar", 
+                definition: "A conference or other meeting for discussion or training",
+                category: "academic"
+            },
+            { 
+                english: "Thesis", 
+                chinese: "thesis", 
+                definition: "A statement or theory that is put forward as a premise to be maintained or proved",
+                category: "academic"
+            },
+            { 
+                english: "Research", 
+                chinese: "research", 
+                definition: "The systematic investigation into and study of materials and sources in order to establish facts and reach new conclusions",
+                category: "academic"
+            },
+            { 
+                english: "Library", 
+                chinese: "library", 
+                definition: "A building or room containing collections of books, periodicals, and sometimes films and recorded music for people to read, borrow, or refer to",
+                category: "academic"
+            },
+            { 
+                english: "Examination", 
+                chinese: "examination", 
+                definition: "A detailed inspection or study",
+                category: "academic"
+            },
+            { 
+                english: "Graduation", 
+                chinese: "graduation", 
+                definition: "The receiving or conferring of an academic degree or diploma",
+                category: "academic"
+            },
+            
+            // Travel category
+            { 
+                english: "Airport", 
+                chinese: "airport", 
+                definition: "A complex of runways and buildings for the takeoff, landing, and maintenance of civil aircraft, with facilities for passengers",
+                category: "travel"
+            },
+            { 
+                english: "Hotel", 
+                chinese: "hotel", 
+                definition: "An establishment providing accommodations, meals, and other services for travelers and tourists",
+                category: "travel"
+            },
+            { 
+                english: "Train", 
+                chinese: "train", 
+                definition: "A series of connected railway carriages or wagons moved by a locomotive",
+                category: "travel"
+            },
+            { 
+                english: "Ticket", 
+                chinese: "ticket", 
+                definition: "A piece of paper or card that gives the holder a certain right, especially to enter a place, travel by public transport, or participate in an event",
+                category: "travel"
+            },
+            { 
+                english: "Passport", 
+                chinese: "passport", 
+                definition: "An official document issued by a government, certifying the holder's identity and citizenship and entitling them to travel under its protection to and from foreign countries",
+                category: "travel"
+            },
+            { 
+                english: "Suitcase", 
+                chinese: "suitcase", 
+                definition: "A large rectangular case for clothes and other personal belongings, used when traveling",
+                category: "travel"
+            },
+            { 
+                english: "Guide", 
+                chinese: "guide", 
+                definition: "A person who shows the way to others, especially one employed to show tourists around places of interest",
+                category: "travel"
+            },
+            { 
+                english: "Attraction", 
+                chinese: "attraction", 
+                definition: "A place that draws visitors by providing something of interest or pleasure",
+                category: "travel"
+            },
+            { 
+                english: "Journey", 
+                chinese: "journey", 
+                definition: "An act of traveling from one place to another",
+                category: "travel"
+            },
+            { 
+                english: "Visa", 
+                chinese: "visa", 
+                definition: "An endorsement on a passport indicating that the holder is allowed to enter, leave, or stay for a specified period of time in a country",
+                category: "travel"
+            },
+            
+            // Technology category
+            { 
+                english: "Internet", 
+                chinese: "internet", 
+                definition: "A global computer network providing a variety of information and communication facilities, consisting of interconnected networks using standardized communication protocols",
+                category: "technology"
+            },
+            { 
+                english: "Software", 
+                chinese: "software", 
+                definition: "The programs and other operating information used by a computer",
+                category: "technology"
+            },
+            { 
+                english: "Hardware", 
+                chinese: "hardware", 
+                definition: "The physical components of a computer",
+                category: "technology"
+            },
+            { 
+                english: "Algorithm", 
+                chinese: "algorithm", 
+                definition: "A process or set of rules to be followed in calculations or other problem-solving operations, especially by a computer",
+                category: "technology"
+            },
+            { 
+                english: "Artificial Intelligence", 
+                chinese: "artificial intelligence", 
+                definition: "The theory and development of computer systems able to perform tasks that normally require human intelligence",
+                category: "technology"
+            },
+            { 
+                english: "Database", 
+                chinese: "database", 
+                definition: "A structured set of data held in a computer, especially one that is accessible in various ways",
+                category: "technology"
+            },
+            { 
+                english: "Encryption", 
+                chinese: "encryption", 
+                definition: "The process of converting information or data into a code, especially to prevent unauthorized access",
+                category: "technology"
+            },
+            { 
+                english: "Firewall", 
+                chinese: "firewall", 
+                definition: "A part of a computer system or network that is designed to block unauthorized access while permitting outward communication",
+                category: "technology"
+            },
+            { 
+                english: "Cloud Computing", 
+                chinese: "cloud computing", 
+                definition: "The practice of using a network of remote servers hosted on the Internet to store, manage, and process data",
+                category: "technology"
+            },
+            { 
+                english: "Virtual Reality", 
+                chinese: "virtual reality", 
+                definition: "The computer-generated simulation of a three-dimensional image or environment that can be interacted with in a seemingly real or physical way by a person using special electronic equipment",
+                category: "technology"
+            }
+        ];
+        // Game state and settings
+        const gameState = {
+            currentVocabulary: [...vocabularyData],
+            selectedCategory: 'all',
+            settings: {
+                difficulty: 'medium',
+                quizTimeLimit: 15,
+                soundEffects: true
+            },
+            scores: {
+                total: 0,
+                pairing: 0,
+                spelling: 0,
+                quiz: 0
+            },
+            currentGame: null,
+            currentPairing: {
+                matched: 0,
+                flippedCards: [],
+                isProcessing: false,
+                startTime: 0,
+                timer: null
+            },
+            currentSpelling: {
+                index: 0,
+                correct: 0,
+                wrong: 0,
+                misspelled: []
+            },
+            currentQuiz: {
+                index: 0,
+                correct: 0,
+                wrong: 0,
+                score: 0,
+                timer: null,
+                timeRemaining: 0
+            }
+        };
+        // 全局变量，用于存储DOM元素引用
+        let elements = {};
+        // Initialize
+        function init() {
+            // 在DOM加载完成后获取元素引用
+            elements = {
+                // Welcome screen
+                welcomeScreen: document.getElementById('welcome-screen'),
+                pairingCard: document.getElementById('pairing-card'),
+                spellingCard: document.getElementById('spelling-card'),
+                quizCard: document.getElementById('quiz-card'),
+                viewVocabulary: document.getElementById('view-vocabulary'),
+                totalScore: document.getElementById('total-score'),
+                categoryBtns: document.querySelectorAll('.category-btn'),
+                // Word pairing game
+                pairingGame: document.getElementById('pairing-game'),
+                pairingBoard: document.getElementById('pairing-board'),
+                pairingMatches: document.getElementById('pairing-matches'),
+                pairingTime: document.getElementById('pairing-time'),
+                pairingResults: document.getElementById('pairing-results'),
+                finalPairingTime: document.getElementById('final-pairing-time'),
+                pairingScore: document.getElementById('pairing-score'),
+                backFromPairing: document.getElementById('back-from-pairing'),
+                playPairingAgain: document.getElementById('play-pairing-again'),
+                backToHomeFromPairing: document.getElementById('back-to-home-from-pairing'),
+                // Spelling practice
+                spellingGame: document.getElementById('spelling-game'),
+                spellingHint: document.getElementById('spelling-hint'),
+                spellingInput: document.getElementById('spelling-input'),
+                checkSpelling: document.getElementById('check-spelling'),
+                spellingFeedback: document.getElementById('spelling-feedback'),
+                nextSpelling: document.getElementById('next-spelling'),
+                spellingCorrect: document.getElementById('spelling-correct'),
+                spellingWrong: document.getElementById('spelling-wrong'),
+                spellingCurrent: document.getElementById('spelling-current'),
+                spellingTotal: document.getElementById('spelling-total'),
+                spellingProgress: document.getElementById('spelling-progress'),
+                spellingResults: document.getElementById('spelling-results'),
+                totalSpellingWords: document.getElementById('total-spelling-words'),
+                finalSpellingCorrect: document.getElementById('final-spelling-correct'),
+                finalSpellingWrong: document.getElementById('final-spelling-wrong'),
+                spellingAccuracy: document.getElementById('spelling-accuracy'),
+                misspelledWords: document.getElementById('misspelled-words'),
+                backFromSpelling: document.getElementById('back-from-spelling'),
+                playSpellingAgain: document.getElementById('play-spelling-again'),
+                backToHomeFromSpelling: document.getElementById('back-to-home-from-spelling'),
+                // Quick quiz
+                quizGame: document.getElementById('quiz-game'),
+                quizQuestion: document.getElementById('quiz-question'),
+                quizOptions: document.getElementById('quiz-options'),
+                quizFeedback: document.getElementById('quiz-feedback'),
+                nextQuiz: document.getElementById('next-quiz'),
+                quizScore: document.getElementById('quiz-score'),
+                quizCurrent: document.getElementById('quiz-current'),
+                quizTotal: document.getElementById('quiz-total'),
+                quizProgress: document.getElementById('quiz-progress'),
+                quizResults: document.getElementById('quiz-results'),
+                totalQuizQuestions: document.getElementById('total-quiz-questions'),
+                finalQuizCorrect: document.getElementById('final-quiz-correct'),
+                finalQuizWrong: document.getElementById('final-quiz-wrong'),
+                finalQuizScore: document.getElementById('final-quiz-score'),
+                backFromQuiz: document.getElementById('back-from-quiz'),
+                playQuizAgain: document.getElementById('play-quiz-again'),
+                backToHomeFromQuiz: document.getElementById('back-to-home-from-quiz'),
+                quizTimer: document.getElementById('quiz-timer'),
+                quizTimerCircle: document.getElementById('quiz-timer-circle'),
+                // Vocabulary list
+                vocabularyList: document.getElementById('vocabulary-list'),
+                vocabTableBody: document.getElementById('vocab-table-body'),
+                vocabSearch: document.getElementById('vocab-search'),
+                vocabFilters: document.querySelectorAll('.vocab-filter'),
+                backFromVocab: document.getElementById('back-from-vocab'),
+                addCustomVocabBtn: document.getElementById('add-custom-vocab-btn'),
+                // Modals
+                helpModal: document.getElementById('help-modal'),
+                helpBtn: document.getElementById('help-btn'),
+                closeHelp: document.getElementById('close-help'),
+                settingsModal: document.getElementById('settings-modal'),
+                settingsBtn: document.getElementById('settings-btn'),
+                closeSettings: document.getElementById('close-settings'),
+                gameDifficulty: document.getElementById('game-difficulty'),
+                quizTimeLimit: document.getElementById('quiz-time-limit'),
+                soundEffects: document.getElementById('sound-effects'),
+                saveSettings: document.getElementById('save-settings'),
+                // Add vocabulary modal
+                addVocabModal: document.getElementById('add-vocab-modal'),
+                closeAddVocabModal: document.getElementById('close-add-vocab-modal'),
+                customVocabForm: document.getElementById('custom-vocab-form'),
+                resetForm: document.getElementById('reset-form'),
+                customEnglish: document.getElementById('custom-english'),
+                customChinese: document.getElementById('custom-chinese'),
+                customDefinition: document.getElementById('custom-definition'),
+                categoryOptions: document.querySelectorAll('.category-option'),
+                // Delete confirmation modal
+                deleteConfirmModal: document.getElementById('delete-confirm-modal'),
+                closeDeleteConfirm: document.getElementById('close-delete-confirm'),
+                deleteWordDisplay: document.getElementById('delete-word-display'),
+                cancelDelete: document.getElementById('cancel-delete'),
+                confirmDelete: document.getElementById('confirm-delete')
+            };
+            
+            // 添加错误处理，检查元素是否成功获取
+            Object.keys(elements).forEach(key => {
+                if (elements[key] === null || elements[key] === undefined) {
+                    console.warn(`Element not found: ${key}`);
+                }
+            });
+            
+            // Load settings and scores from local storage
+            loadFromLocalStorage();
+            // Update total score display
+            updateTotalScore();
+            // Load vocabulary data from server first
+            loadVocabularyFromServer();
+            // Load custom vocabulary
+            loadCustomVocabulary();
+            // Add event listeners
+            addEventListeners();
+            // Add delete confirmation modal event listeners
+            addDeleteConfirmModalListeners();
+            // Initialize custom cursor
+            initCustomCursor();
+        }
+        
+        // Add delete confirmation modal event listeners
+        function addDeleteConfirmModalListeners() {
+            // 添加空值检查
+            if (elements.closeDeleteConfirm) elements.closeDeleteConfirm.addEventListener('click', hideDeleteConfirmModal);
+            if (elements.cancelDelete) elements.cancelDelete.addEventListener('click', hideDeleteConfirmModal);
+            if (elements.confirmDelete) elements.confirmDelete.addEventListener('click', executeDelete);
+        }
+        
+        // Store vocabulary info to be deleted
+        let wordToDelete = null;
+        
+        // Show delete confirmation modal
+        function showDeleteConfirmModal(english, chinese, vocabIndex) {
+            // Set vocabulary to be deleted display
+            elements.deleteWordDisplay.textContent = `"${english}" (${chinese})`;
+            // Store vocabulary info to be deleted
+            wordToDelete = { english, chinese, vocabIndex };
+            // Show modal
+            elements.deleteConfirmModal.classList.replace('hidden', 'flex');
+        }
+        
+        // Hide delete confirmation modal
+        function hideDeleteConfirmModal() {
+            elements.deleteConfirmModal.classList.replace('flex', 'hidden');
+            // Clear stored vocabulary info
+            wordToDelete = null;
+        }
+        
+        // Execute delete operation
+        function executeDelete() {
+            if (wordToDelete) {
+                // Remove from vocabularyData array
+                vocabularyData.splice(wordToDelete.vocabIndex, 1);
+                // Re-render list
+                renderVocabularyList();
+                // Save to localStorage
+                saveCustomVocabulary();
+                showMessage('Vocabulary deleted successfully!', 'success');
+        // Hide modal
+                hideDeleteConfirmModal();
+            }
+        }
+        // Load data from local storage
+        function loadFromLocalStorage() {
+            const savedSettings = localStorage.getItem('wordmasterSettings');
+            const savedScores = localStorage.getItem('wordmasterScores');
+            if (savedSettings) {
+                gameState.settings = JSON.parse(savedSettings);
+                elements.gameDifficulty.value = gameState.settings.difficulty;
+                elements.quizTimeLimit.value = gameState.settings.quizTimeLimit;
+                elements.soundEffects.checked = gameState.settings.soundEffects;
+            }
+            if (savedScores) {
+                gameState.scores = JSON.parse(savedScores);
+            }
+        }
+        // Save data to local storage
+        function saveToLocalStorage() {
+            localStorage.setItem('wordmasterSettings', JSON.stringify(gameState.settings));
+            localStorage.setItem('wordmasterScores', JSON.stringify(gameState.scores));
+        }
+        // Update total score display
+        function updateTotalScore() {
+            elements.totalScore.textContent = `Total Score: ${gameState.scores.total}`;
+        }
+        // Add event listeners
+        function addEventListeners() {
+            // Feature card click events
+            elements.pairingCard.addEventListener('click', startPairingGame);
+            elements.spellingCard.addEventListener('click', startSpellingGame);
+            elements.quizCard.addEventListener('click', startQuizGame);
+
+            // Vocabulary list button
+            elements.viewVocabulary.addEventListener('click', showVocabularyList);
+            
+            // Category selection buttons
+            elements.categoryBtns.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    // Remove active state from all buttons
+                    elements.categoryBtns.forEach(btn => {
+                        btn.classList.remove('active', 'bg-gray-800', 'text-white');
+                        btn.classList.add('bg-white', 'text-gray-800', 'border', 'border-gray-200');
+                        // Clear inline styles
+                        btn.style.backgroundColor = '';
+                        btn.style.color = '';
+                        btn.style.borderColor = '';
+                    });
+
+                    // Add active state to current button
+                    this.classList.remove('bg-white', 'text-gray-800', 'border', 'border-gray-200');
+                    this.classList.add('active', 'bg-gray-800', 'text-white');
+
+                    // Force style refresh
+                    this.style.backgroundColor = '#1f2937';
+                    this.style.color = 'white';
+                    this.style.borderColor = '#1f2937';
+
+                    // Update selected category
+                    gameState.selectedCategory = this.dataset.category;
+
+                    // Give user visual feedback
+                    const categoryName = this.textContent.trim();
+                    showMessage(`Selected category: ${categoryName}`, 'success');
+                });
+            });
+            
+            // Word pairing game button
+            elements.backFromPairing.addEventListener('click', returnToWelcome);
+            elements.playPairingAgain.addEventListener('click', restartPairingGame);
+            elements.backToHomeFromPairing.addEventListener('click', returnToWelcome);
+            // Spelling practice button
+            elements.backFromSpelling.addEventListener('click', returnToWelcome);
+            elements.checkSpelling.addEventListener('click', checkSpellingAnswer);
+            elements.nextSpelling.addEventListener('click', nextSpellingWord);
+            elements.playSpellingAgain.addEventListener('click', restartSpellingGame);
+            elements.backToHomeFromSpelling.addEventListener('click', returnToWelcome);
+            // Quick quiz button
+            elements.backFromQuiz.addEventListener('click', returnToWelcome);
+            elements.nextQuiz.addEventListener('click', nextQuizQuestion);
+            elements.playQuizAgain.addEventListener('click', restartQuizGame);
+            elements.backToHomeFromQuiz.addEventListener('click', returnToWelcome);
+            // Vocabulary list button
+            elements.backFromVocab.addEventListener('click', returnToWelcome);
+            elements.vocabSearch.addEventListener('input', filterVocabulary);
+            elements.vocabFilters.forEach(button => {
+                button.addEventListener('click', (e) => filterVocabularyByCategory(e.target.dataset.category));
+            });
+            // Modal buttons
+            elements.helpBtn.addEventListener('click', () => elements.helpModal.classList.replace('hidden', 'flex'));
+            elements.closeHelp.addEventListener('click', () => elements.helpModal.classList.replace('flex', 'hidden'));
+            elements.settingsBtn.addEventListener('click', () => elements.settingsModal.classList.replace('hidden', 'flex'));
+            elements.closeSettings.addEventListener('click', () => elements.settingsModal.classList.replace('flex', 'hidden'));
+            elements.saveSettings.addEventListener('click', saveGameSettings);
+            // Add custom vocabulary button and modal
+            elements.addCustomVocabBtn.addEventListener('click', function() {
+                elements.addVocabModal.classList.replace('hidden', 'flex');
+                // Reset form
+                elements.customVocabForm.reset();
+                // Initialize selected styles
+                elements.categoryOptions.forEach(option => {
+                    const radio = option.querySelector('input[type="radio"]');
+                    if (radio.checked) {
+                        option.classList.add('border-accent', 'bg-accent/5');
+                        option.classList.remove('border-gray-200');
+                    } else {
+                        option.classList.remove('border-accent', 'bg-accent/5');
+                        option.classList.add('border-gray-200');
+                    }
+                });
+            });
+            elements.closeAddVocabModal.addEventListener('click', function() {
+                elements.addVocabModal.classList.replace('flex', 'hidden');
+            });
+            // Initialize category selection styles in modal
+            elements.categoryOptions.forEach(option => {
+                const radio = option.querySelector('input[type="radio"]');
+                
+                // Set selected state styles
+                function setSelectedStyle() {
+                    if (radio.checked) {
+                        option.classList.add('border-accent', 'bg-accent/5');
+                        option.classList.remove('border-gray-200');
+                    } else {
+                        option.classList.remove('border-accent', 'bg-accent/5');
+                        option.classList.add('border-gray-200');
+                    }
+                }
+                
+                // Initialize styles
+                setSelectedStyle();
+                
+                // Click category option
+                option.addEventListener('click', function() {
+                    radio.checked = true;
+                    elements.categoryOptions.forEach(opt => {
+                        const r = opt.querySelector('input[type="radio"]');
+                        if (r.checked) {
+                            opt.classList.add('border-accent', 'bg-accent/5');
+                            opt.classList.remove('border-gray-200');
+                        } else {
+                            opt.classList.remove('border-accent', 'bg-accent/5');
+                            opt.classList.add('border-gray-200');
+                        }
+                    });
+                });
+                
+                // Listen for radio changes
+                radio.addEventListener('change', setSelectedStyle);
+            });
+            // Reset form
+            elements.resetForm.addEventListener('click', function() {
+                elements.customVocabForm.reset();
+                // Reapply selected styles
+                elements.categoryOptions.forEach(option => {
+                    const radio = option.querySelector('input[type="radio"]');
+                    if (radio.checked) {
+                        option.classList.add('border-accent', 'bg-accent/5');
+                        option.classList.remove('border-gray-200');
+                    } else {
+                        option.classList.remove('border-accent', 'bg-accent/5');
+                        option.classList.add('border-gray-200');
+                    }
+                });
+            });
+            // Submit form
+            elements.customVocabForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const english = elements.customEnglish.value.trim();
+                const chinese = elements.customChinese.value.trim();
+                const definition = elements.customDefinition.value.trim();
+                const category = this.querySelector('input[name="custom-category"]:checked').value;
+                
+                if (!english || !chinese) {
+                    showMessage('English word and Chinese definition cannot be empty!', 'error');
+                    return;
+                }
+                
+                // Add new vocabulary
+                addCustomWord(english, chinese, definition, category);
+            });
+        }
+        // Save game settings
+        function saveGameSettings() {
+            gameState.settings.difficulty = elements.gameDifficulty.value;
+            gameState.settings.quizTimeLimit = parseInt(elements.quizTimeLimit.value);
+            gameState.settings.soundEffects = elements.soundEffects.checked;
+            saveToLocalStorage();
+            // Show save success message
+            const originalText = elements.saveSettings.textContent;
+            elements.saveSettings.textContent = 'Saved!';
+            elements.saveSettings.classList.add('bg-accent', 'text-white');
+            setTimeout(() => {
+                elements.saveSettings.textContent = originalText;
+                elements.saveSettings.classList.remove('bg-accent', 'text-white');
+                elements.settingsModal.classList.replace('flex', 'hidden');
+            }, 1000);
+        }
+        // Show welcome screen, hide other screens
+        function showWelcomeScreen() {
+            elements.welcomeScreen.classList.remove('hidden');
+            elements.pairingGame.classList.add('hidden');
+            elements.spellingGame.classList.add('hidden');
+            elements.quizGame.classList.add('hidden');
+            elements.vocabularyList.classList.add('hidden');
+            elements.helpModal.classList.add('hidden');
+            elements.settingsModal.classList.add('hidden');
+            elements.addVocabModal.classList.add('hidden');
+            
+            // Add page entry animation
+            setTimeout(() => {
+                elements.welcomeScreen.classList.add('page-enter-active');
+                elements.welcomeScreen.classList.remove('page-enter');
+            }, 10);
+        }
+        // Return to welcome screen
+        function returnToWelcome() {
+            // Clear any running timers
+            if (gameState.currentPairing.timer) {
+                clearInterval(gameState.currentPairing.timer);
+            }
+            if (gameState.currentQuiz.timer) {
+                clearInterval(gameState.currentQuiz.timer);
+            }
+            
+            // Add page exit animation
+            const currentScreen = elements.pairingGame.classList.contains('hidden') 
+                ? elements.spellingGame.classList.contains('hidden') 
+                    ? elements.quizGame.classList.contains('hidden') 
+                        ? elements.vocabularyList 
+                        : elements.quizGame 
+                    : elements.spellingGame 
+                : elements.pairingGame;
+            
+            currentScreen.classList.remove('page-enter-active');
+            currentScreen.classList.add('page-enter');
+            
+            setTimeout(() => {
+                showWelcomeScreen();
+            }, 300);
+        }
+        // Get vocabulary for current category
+        function getCurrentCategoryVocabulary() {
+            if (gameState.selectedCategory === 'all') {
+                return vocabularyData;
+            } else {
+                return vocabularyData.filter(item => item.category === gameState.selectedCategory);
+            }
+        }
+        // Word pairing game
+        function startPairingGame() {
+            gameState.currentGame = 'pairing';
+            // Get vocabulary for current category
+            const currentCategoryVocab = getCurrentCategoryVocabulary();
+
+            // Fixed to use 7 word pairs (14 cards)
+            const vocabCount = 7;
+
+            // Adjust count if current category has insufficient vocabulary
+            const actualVocabCount = Math.min(vocabCount, currentCategoryVocab.length);
+
+            // Randomly select vocabulary
+            const shuffledVocab = [...currentCategoryVocab]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, actualVocabCount);
+            // Reset game state
+            gameState.currentPairing = {
+                matched: 0,
+                flippedCards: [],
+                isProcessing: false,
+                startTime: new Date().getTime(),
+                timer: setInterval(updatePairingTime, 1000)
+            };
+            // Update UI
+            elements.pairingMatches.textContent = `Matched: 0`;
+            elements.pairingTime.textContent = `Time: 0s`;
+            elements.pairingResults.classList.add('hidden');
+            elements.pairingBoard.innerHTML = '';
+            // Create cards array (English and Chinese)
+            const cards = [];
+            shuffledVocab.forEach(item => {
+                cards.push({ type: 'english', text: item.english, pairId: item.english });
+                cards.push({ type: 'chinese', text: item.chinese, pairId: item.english });
+            });
+            // Shuffle cards
+            const shuffledCards = cards.sort(() => 0.5 - Math.random());
+            // Create card elements
+            shuffledCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card-flip cursor-pointer';
+                cardElement.dataset.index = index;
+                cardElement.dataset.pairId = card.pairId;
+                cardElement.dataset.type = card.type;
+                const cardInner = document.createElement('div');
+                cardInner.className = 'card-inner relative w-full h-20 md:h-24 rounded-xl shadow-card';
+                const cardFront = document.createElement('div');
+                cardFront.className = 'card-front absolute inset-0 bg-gray-50 rounded-xl flex items-center justify-center';
+                cardFront.innerHTML = `<i class="fa fa-book text-xl md:text-2xl text-primary"></i>`;
+                const cardBack = document.createElement('div');
+                cardBack.className = `card-back absolute inset-0 rounded-xl flex items-center justify-center p-2 md:p-3 text-center text-sm md:text-base font-medium ${card.type === 'english' ? 'bg-gray-50 text-primary' : 'bg-gray-50 text-accent'}`;
+                cardBack.textContent = card.text;
+                cardInner.appendChild(cardFront);
+                cardInner.appendChild(cardBack);
+                cardElement.appendChild(cardInner);
+                cardElement.addEventListener('click', flipPairingCard);
+                elements.pairingBoard.appendChild(cardElement);
+            });
+            // Show game interface
+            elements.welcomeScreen.classList.add('hidden');
+            elements.pairingGame.classList.remove('hidden');
+            
+            // Add page entry animation
+            setTimeout(() => {
+                elements.pairingGame.classList.add('page-enter-active');
+                elements.pairingGame.classList.remove('page-enter');
+            }, 10);
+        }
+        // Flip pairing card
+        function flipPairingCard() {
+            const card = this;
+            // Do nothing if card is already flipped, processing, or matched
+            if (card.classList.contains('flipped') || gameState.currentPairing.isProcessing) {
+                return;
+            }
+            // Flip card
+            card.classList.add('flipped');
+            gameState.currentPairing.flippedCards.push(card);
+            // Check for match if two cards are flipped
+            if (gameState.currentPairing.flippedCards.length === 2) {
+                gameState.currentPairing.isProcessing = true;
+                const card1 = gameState.currentPairing.flippedCards[0];
+                const card2 = gameState.currentPairing.flippedCards[1];
+                // Check for match
+                if (card1.dataset.pairId === card2.dataset.pairId && card1.dataset.type !== card2.dataset.type) {
+                    // Match successful
+                    playSound('correct');
+                    // Increase match count
+                    gameState.currentPairing.matched++;
+                    elements.pairingMatches.textContent = `Matched: ${gameState.currentPairing.matched}`;
+                    // Disable matched cards
+                    card1.removeEventListener('click', flipPairingCard);
+                    card2.removeEventListener('click', flipPairingCard);
+                    card1.classList.add('opacity-70');
+                    card2.classList.add('opacity-70');
+                    // Clear flipped cards array
+                    gameState.currentPairing.flippedCards = [];
+                    gameState.currentPairing.isProcessing = false;
+                    // Check if game is over
+                    const totalPairs = elements.pairingBoard.children.length / 2;
+                    if (gameState.currentPairing.matched === totalPairs) {
+                        endPairingGame();
+                    }
+                } else {
+                    // Match failed
+                    playSound('wrong');
+                    // Flip back cards after delay
+                    setTimeout(() => {
+                        card1.classList.remove('flipped');
+                        card2.classList.remove('flipped');
+                        gameState.currentPairing.flippedCards = [];
+                        gameState.currentPairing.isProcessing = false;
+                    }, 1000);
+                }
+            }
+        }
+        // Update pairing game time
+        function updatePairingTime() {
+            const currentTime = new Date().getTime();
+            const elapsedTime = Math.floor((currentTime - gameState.currentPairing.startTime) / 1000);
+            elements.pairingTime.textContent = `Time: ${elapsedTime}s`;
+        }
+        // End pairing game
+        function endPairingGame() {
+            // Clear timer
+            clearInterval(gameState.currentPairing.timer);
+            // Calculate score (based on time and difficulty)
+            const endTime = new Date().getTime();
+            const totalTime = Math.floor((endTime - gameState.currentPairing.startTime) / 1000);
+            let score = 1000 - (totalTime * 10);
+            // Adjust score based on difficulty
+            if (gameState.settings.difficulty === 'easy') score *= 0.8;
+            if (gameState.settings.difficulty === 'hard') score *= 1.2;
+            // Ensure score is not negative
+            score = Math.max(10, Math.round(score));
+            // Update scores
+            gameState.scores.pairing = score;
+            gameState.scores.total += score;
+            saveToLocalStorage();
+            updateTotalScore();
+            // Update results interface
+            elements.finalPairingTime.textContent = `${totalTime}s`;
+            elements.pairingScore.textContent = score;
+            // Show results interface
+            setTimeout(() => {
+                elements.pairingResults.classList.remove('hidden');
+            }, 1000);
+        }
+        // Restart pairing game
+        function restartPairingGame() {
+            if (gameState.currentPairing.timer) {
+                clearInterval(gameState.currentPairing.timer);
+            }
+            startPairingGame();
+        }
+        // Spelling practice game
+        function startSpellingGame() {
+            gameState.currentGame = 'spelling';
+            // Get vocabulary for current category
+            const currentCategoryVocab = getCurrentCategoryVocabulary();
+            
+            // Select vocabulary count based on difficulty
+            let vocabCount = 15;
+            if (gameState.settings.difficulty === 'easy') vocabCount = 10;
+            if (gameState.settings.difficulty === 'hard') vocabCount = 20;
+            
+            // Adjust count if current category has insufficient vocabulary
+            vocabCount = Math.min(vocabCount, currentCategoryVocab.length);
+            
+            // Randomly select vocabulary
+            gameState.currentVocabulary = [...currentCategoryVocab]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, vocabCount);
+            // Reset game state
+            gameState.currentSpelling = {
+                index: 0,
+                correct: 0,
+                wrong: 0,
+                misspelled: []
+            };
+            // Update UI
+            elements.spellingCorrect.textContent = `Correct: 0`;
+            elements.spellingWrong.textContent = `Wrong: 0`;
+            elements.spellingCurrent.textContent = '1';
+            elements.spellingTotal.textContent = gameState.currentVocabulary.length;
+            elements.spellingProgress.style.width = '0%';
+            elements.spellingResults.classList.add('hidden');
+            elements.spellingFeedback.classList.add('hidden');
+            elements.nextSpelling.classList.add('hidden');
+            // Show first word
+            showSpellingWord(0);
+            // Show game interface
+            elements.welcomeScreen.classList.add('hidden');
+            elements.spellingGame.classList.remove('hidden');
+            
+            // Add page entry animation
+            setTimeout(() => {
+                elements.spellingGame.classList.add('page-enter-active');
+                elements.spellingGame.classList.remove('page-enter');
+            }, 10);
+            
+            // Focus on input field
+            elements.spellingInput.focus();
+        }
+        // Show spelling word
+        function showSpellingWord(index) {
+            const vocab = gameState.currentVocabulary[index];
+            elements.spellingHint.textContent = vocab.chinese;
+            elements.spellingInput.value = '';
+            elements.spellingFeedback.classList.add('hidden');
+            elements.nextSpelling.classList.add('hidden');
+        }
+        // Check spelling answer
+        function checkSpellingAnswer() {
+            const currentIndex = gameState.currentSpelling.index;
+            const vocab = gameState.currentVocabulary[currentIndex];
+            const userAnswer = elements.spellingInput.value.trim().toLowerCase();
+            const correctAnswer = vocab.english.toLowerCase();
+            // Show feedback
+            elements.spellingFeedback.classList.remove('hidden');
+            if (userAnswer === correctAnswer) {
+                // Correct answer
+                playSound('correct');
+                gameState.currentSpelling.correct++;
+                elements.spellingCorrect.textContent = `Correct: ${gameState.currentSpelling.correct}`;
+                elements.spellingFeedback.className = 'p-5 rounded-lg mb-6 bg-green-50 border border-green-200 text-green-700';
+                elements.spellingFeedback.innerHTML = `<i class="fa fa-check-circle mr-2"></i> Correct! ${vocab.english}`;
+            } else {
+                // Wrong answer
+                playSound('wrong');
+                gameState.currentSpelling.wrong++;
+                elements.spellingWrong.textContent = `Wrong: ${gameState.currentSpelling.wrong}`;
+                elements.spellingFeedback.className = 'p-5 rounded-lg mb-6 bg-red-50 border border-red-200 text-red-700';
+                elements.spellingFeedback.innerHTML = `<i class="fa fa-times-circle mr-2"></i> Incorrect. The correct answer is: ${vocab.english}`;
+                // Record misspelled words
+                gameState.currentSpelling.misspelled.push({
+                    english: vocab.english,
+                    chinese: vocab.chinese,
+                    userAnswer: userAnswer
+                });
+            }
+            // Show next button
+            elements.nextSpelling.classList.remove('hidden');
+        }
+        // Next spelling word
+        function nextSpellingWord() {
+            gameState.currentSpelling.index++;
+            // Check if there are more words
+            if (gameState.currentSpelling.index < gameState.currentVocabulary.length) {
+                // Show next word
+                showSpellingWord(gameState.currentSpelling.index);
+                // Update progress
+                const progress = ((gameState.currentSpelling.index + 1) / gameState.currentVocabulary.length) * 100;
+                elements.spellingProgress.style.width = `${progress}%`;
+                elements.spellingCurrent.textContent = gameState.currentSpelling.index + 1;
+                // Focus on input field
+                elements.spellingInput.focus();
+            } else {
+                // End spelling practice
+                endSpellingGame();
+            }
+        }
+        // End spelling practice
+        function endSpellingGame() {
+            // Calculate score
+            const totalWords = gameState.currentVocabulary.length;
+            const accuracy = Math.round((gameState.currentSpelling.correct / totalWords) * 100);
+            let score = Math.round((gameState.currentSpelling.correct / totalWords) * 1000);
+            // Adjust score based on difficulty
+            if (gameState.settings.difficulty === 'easy') score *= 0.8;
+            if (gameState.settings.difficulty === 'hard') score *= 1.2;
+            // Update scores
+            gameState.scores.spelling = score;
+            gameState.scores.total += score;
+            saveToLocalStorage();
+            updateTotalScore();
+            // Update results interface
+            elements.totalSpellingWords.textContent = totalWords;
+            elements.finalSpellingCorrect.textContent = gameState.currentSpelling.correct;
+            elements.finalSpellingWrong.textContent = gameState.currentSpelling.wrong;
+            elements.spellingAccuracy.textContent = `${accuracy}%`;
+            // Show misspelled words
+            elements.misspelledWords.innerHTML = '';
+            if (gameState.currentSpelling.misspelled.length > 0) {
+                gameState.currentSpelling.misspelled.forEach(item => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'bg-gray-50 rounded-full px-4 py-2 text-sm font-medium';
+                    wordElement.textContent = item.english;
+                    elements.misspelledWords.appendChild(wordElement);
+                });
+            } else {
+                elements.misspelledWords.innerHTML = '<p class="text-neutral">Congratulations! No misspelled words</p>';
+            }
+            // Show results interface
+            elements.spellingResults.classList.remove('hidden');
+        }
+        // Restart spelling practice
+        function restartSpellingGame() {
+            startSpellingGame();
+        }
+        // Quick quiz game
+        function startQuizGame() {
+            gameState.currentGame = 'quiz';
+            // Get vocabulary for current category
+            const currentCategoryVocab = getCurrentCategoryVocabulary();
+            
+            // Select question count based on difficulty
+            let questionCount = 10;
+            if (gameState.settings.difficulty === 'easy') questionCount = 8;
+            if (gameState.settings.difficulty === 'hard') questionCount = 15;
+            
+            // Adjust count if current category has insufficient vocabulary
+            questionCount = Math.min(questionCount, currentCategoryVocab.length);
+            
+            // Randomly select vocabulary for questions
+            gameState.currentVocabulary = [...currentCategoryVocab]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, questionCount);
+            // Reset game state
+            gameState.currentQuiz = {
+                index: 0,
+                correct: 0,
+                wrong: 0,
+                score: 0,
+                timer: null,
+                timeRemaining: gameState.settings.quizTimeLimit
+            };
+            // Update UI
+            elements.quizScore.textContent = `Score: 0`;
+            elements.quizCurrent.textContent = '1';
+            elements.quizTotal.textContent = gameState.currentVocabulary.length;
+            elements.quizProgress.style.width = '0%';
+            elements.quizResults.classList.add('hidden');
+            elements.quizFeedback.classList.add('hidden');
+            elements.nextQuiz.classList.add('hidden');
+            // Show first question
+            showQuizQuestion(0);
+            // Show game interface
+            elements.welcomeScreen.classList.add('hidden');
+            elements.quizGame.classList.remove('hidden');
+            
+            // Add page entry animation
+            setTimeout(() => {
+                elements.quizGame.classList.add('page-enter-active');
+                elements.quizGame.classList.remove('page-enter');
+            }, 10);
+        }
+        // Show quiz question
+        function showQuizQuestion(index) {
+            const vocab = gameState.currentVocabulary[index];
+            const questionType = Math.random() > 0.5 ? 'english' : 'chinese'; // Randomly select question type: English-to-Chinese or Chinese-to-English
+            // Save question type for answer checking
+            gameState.currentQuiz.questionType = questionType;
+            // Set question
+            if (questionType === 'english') {
+                elements.quizQuestion.textContent = `What is the Chinese for "${vocab.english}"?`;
+                gameState.currentQuiz.correctAnswer = vocab.chinese;
+            } else {
+                elements.quizQuestion.textContent = `What is the English for "${vocab.chinese}"?`;
+                gameState.currentQuiz.correctAnswer = vocab.english;
+            }
+            // Generate options: 1 correct answer + 3 distractors
+            const options = [gameState.currentQuiz.correctAnswer];
+            // Add distractors
+            while (options.length < 4) {
+                // Randomly select a different vocabulary item as distractor
+                const randomIndex = Math.floor(Math.random() * vocabularyData.length);
+                const distractor = questionType === 'english' 
+                    ? vocabularyData[randomIndex].chinese 
+                    : vocabularyData[randomIndex].english;
+                // Ensure distractor is unique and different from correct answer
+                if (!options.includes(distractor) && distractor !== gameState.currentQuiz.correctAnswer) {
+                    options.push(distractor);
+                }
+            }
+            // Shuffle options
+            const shuffledOptions = options.sort(() => 0.5 - Math.random());
+            // Display options
+            elements.quizOptions.innerHTML = '';
+            shuffledOptions.forEach((option, i) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'p-5 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors text-lg font-medium';
+                optionElement.dataset.option = option;
+                optionElement.innerHTML = `<span class="inline-block w-8 h-8 rounded-full bg-gray-100 text-center mr-3">${String.fromCharCode(65 + i)}</span>${option}`;
+                optionElement.addEventListener('click', selectQuizOption);
+                elements.quizOptions.appendChild(optionElement);
+            });
+            // Reset timer
+            resetQuizTimer();
+        }
+        // Reset quiz timer
+        function resetQuizTimer() {
+            // Clear previous timer
+            if (gameState.currentQuiz.timer) {
+                clearInterval(gameState.currentQuiz.timer);
+            }
+            // Reset time
+            gameState.currentQuiz.timeRemaining = gameState.settings.quizTimeLimit;
+            elements.quizTimer.textContent = `${gameState.currentQuiz.timeRemaining}s`;
+            // Reset progress circle
+            const circumference = 2 * Math.PI * 16;
+            elements.quizTimerCircle.style.strokeDasharray = circumference;
+            elements.quizTimerCircle.style.strokeDashoffset = 0;
+            // Start new timer
+            gameState.currentQuiz.timer = setInterval(updateQuizTimer, 1000);
+        }
+        // Update quiz timer
+        function updateQuizTimer() {
+            gameState.currentQuiz.timeRemaining--;
+            elements.quizTimer.textContent = `${gameState.currentQuiz.timeRemaining}s`;
+            // Update progress circle
+            const circumference = 2 * Math.PI * 16;
+            const offset = circumference * (1 - gameState.currentQuiz.timeRemaining / gameState.settings.quizTimeLimit);
+            elements.quizTimerCircle.style.strokeDashoffset = offset;
+            // Change color to indicate urgency
+            if (gameState.currentQuiz.timeRemaining <= 5) {
+                elements.quizTimerCircle.classList.remove('text-primary');
+                elements.quizTimerCircle.classList.add('text-accent');
+                elements.quizTimer.classList.add('text-accent');
+            } else {
+                elements.quizTimerCircle.classList.remove('text-accent');
+                elements.quizTimerCircle.classList.add('text-primary');
+                elements.quizTimer.classList.remove('text-accent');
+            }
+            // Time's up
+            if (gameState.currentQuiz.timeRemaining <= 0) {
+                clearInterval(gameState.currentQuiz.timer);
+                timeOutQuizQuestion();
+            }
+        }
+        // Time out on quiz question
+        function timeOutQuizQuestion() {
+            // Wrong answer
+            playSound('wrong');
+            gameState.currentQuiz.wrong++;
+            // Show feedback
+            elements.quizFeedback.classList.remove('hidden');
+            elements.quizFeedback.className = 'p-5 rounded-lg mb-6 bg-red-50 border border-red-200 text-red-700';
+            elements.quizFeedback.innerHTML = `<i class="fa fa-clock-o mr-2"></i> Time's up! The correct answer is: ${gameState.currentQuiz.correctAnswer}`;
+            // Disable all options
+            const options = elements.quizOptions.querySelectorAll('div');
+            options.forEach(option => {
+                option.removeEventListener('click', selectQuizOption);
+                option.classList.remove('hover:bg-gray-50', 'cursor-pointer');
+                // Highlight correct answer
+                if (option.dataset.option === gameState.currentQuiz.correctAnswer) {
+                    option.classList.add('bg-green-50', 'border-green-200');
+                }
+            });
+            // Show next question button
+            elements.nextQuiz.classList.remove('hidden');
+        }
+        // Select quiz option
+        function selectQuizOption() {
+            // Clear timer
+            clearInterval(gameState.currentQuiz.timer);
+            const selectedOption = this.dataset.option;
+            const isCorrect = selectedOption === gameState.currentQuiz.correctAnswer;
+            // Disable all options
+            const options = elements.quizOptions.querySelectorAll('div');
+            options.forEach(option => {
+                option.removeEventListener('click', selectQuizOption);
+                option.classList.remove('hover:bg-gray-50', 'cursor-pointer');
+                // Highlight correct and wrong answers
+                if (option.dataset.option === gameState.currentQuiz.correctAnswer) {
+                    option.classList.add('bg-green-50', 'border-green-200');
+                } else if (option === this) {
+                    option.classList.add('bg-red-50', 'border-red-200');
+                }
+            });
+            // Show feedback
+            elements.quizFeedback.classList.remove('hidden');
+            if (isCorrect) {
+                // Correct answer
+                playSound('correct');
+                gameState.currentQuiz.correct++;
+                // Calculate score based on remaining time
+                const timeBonus = Math.round((gameState.currentQuiz.timeRemaining / gameState.settings.quizTimeLimit) * 50);
+                const questionScore = 50 + timeBonus;
+                gameState.currentQuiz.score += questionScore;
+                elements.quizFeedback.className = 'p-5 rounded-lg mb-6 bg-green-50 border border-green-200 text-green-700';
+                elements.quizFeedback.innerHTML = `<i class="fa fa-check-circle mr-2"></i> Correct! +${questionScore} points`;
+            } else {
+                // Wrong answer
+                playSound('wrong');
+                gameState.currentQuiz.wrong++;
+                elements.quizFeedback.className = 'p-5 rounded-lg mb-6 bg-red-50 border border-red-200 text-red-700';
+                elements.quizFeedback.innerHTML = `<i class="fa fa-times-circle mr-2"></i> Incorrect. The correct answer is: ${gameState.currentQuiz.correctAnswer}`;
+            }
+            // Update score display
+            elements.quizScore.textContent = `Score: ${gameState.currentQuiz.score}`;
+            // Show next question button
+            elements.nextQuiz.classList.remove('hidden');
+        }
+        // Next quiz question
+        function nextQuizQuestion() {
+            gameState.currentQuiz.index++;
+            // Check if there are more questions
+            if (gameState.currentQuiz.index < gameState.currentVocabulary.length) {
+                // Show next question
+                showQuizQuestion(gameState.currentQuiz.index);
+                // Update progress
+                const progress = ((gameState.currentQuiz.index + 1) / gameState.currentVocabulary.length) * 100;
+                elements.quizProgress.style.width = `${progress}%`;
+                elements.quizCurrent.textContent = gameState.currentQuiz.index + 1;
+                // Hide feedback and next button
+                elements.quizFeedback.classList.add('hidden');
+                elements.nextQuiz.classList.add('hidden');
+            } else {
+                // End quiz
+                endQuizGame();
+            }
+        }
+        // End quiz
+        function endQuizGame() {
+            // Clear timer
+            if (gameState.currentQuiz.timer) {
+                clearInterval(gameState.currentQuiz.timer);
+            }
+            // Adjust score based on difficulty
+            let finalScore = gameState.currentQuiz.score;
+            if (gameState.settings.difficulty === 'easy') finalScore *= 0.8;
+            if (gameState.settings.difficulty === 'hard') finalScore *= 1.2;
+            // Update scores
+            gameState.scores.quiz = Math.round(finalScore);
+            gameState.scores.total += Math.round(finalScore);
+            saveToLocalStorage();
+            updateTotalScore();
+            // Update results interface
+            elements.totalQuizQuestions.textContent = gameState.currentVocabulary.length;
+            elements.finalQuizCorrect.textContent = gameState.currentQuiz.correct;
+            elements.finalQuizWrong.textContent = gameState.currentQuiz.wrong;
+            elements.finalQuizScore.textContent = Math.round(finalScore);
+            // Show results interface
+            elements.quizResults.classList.remove('hidden');
+        }
+        // Restart quiz
+        function restartQuizGame() {
+            startQuizGame();
+        }
+        // Show vocabulary list
+        function showVocabularyList() {
+            renderVocabularyList();
+            // Show vocabulary list interface
+            elements.welcomeScreen.classList.add('hidden');
+            elements.vocabularyList.classList.remove('hidden');
+            
+            // Add page entry animation
+            setTimeout(() => {
+                elements.vocabularyList.classList.add('page-enter-active');
+                elements.vocabularyList.classList.remove('page-enter');
+            }, 10);
+        }
+        // Add custom word to server
+        function addCustomWord(english, chinese, definition, category) {
+            // Create request data
+            const vocabData = {
+                english: english,
+                chinese: chinese,
+                definition: definition || `${english} definition`,
+                category: category
+            };
+
+            // Send POST request to backend API
+            fetch('/game/api/wordmaster/words', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // If login authentication is required, add auth info
+                    // 'Authorization': 'Bearer ' + localStorage.getItem('token')
+                },
+                body: JSON.stringify(vocabData)
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    // After successful addition, reload the vocabulary list
+                    return loadVocabularyFromServer();
+                })
+                .then(() => {
+                    showMessage('Custom vocabulary added successfully!', 'success');
+                    // Close modal
+                    if (elements.addVocabModal) {
+                        elements.addVocabModal.classList.replace('flex', 'hidden');
+                    } else if (document.getElementById('add-vocab-modal')) {
+                        document.getElementById('add-vocab-modal').classList.replace('flex', 'hidden');
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to add custom vocabulary:', error);
+                    showMessage('Failed to add vocabulary, please try again', 'error');
+                });
+        }
+        // Add custom vocabulary
+        // function addCustomWord(english, chinese, definition, category) {
+        //     // Get saved custom vocabulary
+        //     const savedCustom = localStorage.getItem('wordmasterCustomWords') || '[]';
+        //     const customVocab = JSON.parse(savedCustom);
+        //
+        //     // Check if word already exists
+        //     const exists = customVocab.some(item =>
+        //         item.english.toLowerCase() === english.toLowerCase() &&
+        //         item.chinese === chinese
+        //     );
+        //
+        //     if (exists) {
+        //         showMessage('This vocabulary already exists!', 'error');
+        //         return;
+        //     }
+        //
+        //     // Create new word object
+        //     const newWord = {
+        //         english: english,
+        //         chinese: chinese,
+        //         definition: definition || `${english} definition`,
+        //         category: category,
+        //         isCustom: true,
+        //         addedDate: new Date().toISOString()
+        //     };
+        //
+        //     // Add to array
+        //     customVocab.push(newWord);
+        //
+        //     // Save back to localStorage
+        //     localStorage.setItem('wordmasterCustomWords', JSON.stringify(customVocab));
+        //
+        //     // Show success message
+        //     showMessage('Custom vocabulary added successfully!', 'success');
+        //
+        //     // Close modal
+        //     elements.addVocabModal.classList.replace('flex', 'hidden');
+        //
+        //     // Reload vocabulary list
+        //     loadCustomVocabulary();
+        //     renderVocabularyList();
+        // }
+        // Save custom vocabulary to localStorage
+        // Load vocabulary list from server
+        function loadVocabularyFromServer() {
+            fetch('/game/api/wordmaster/words')
+                .then(response => response.json())
+                .then(data => {
+                    // 直接使用返回的数据，因为GameController返回的是单词数组
+                    vocabularyData = data;
+                    // Re-render list
+                    renderVocabularyList();
+                })
+                .catch(error => {
+                    console.error('Failed to load vocabulary:', error);
+                });
+        }
+        function saveCustomVocabulary() {
+            const customVocab = vocabularyData.filter(item => item.isCustom);
+            localStorage.setItem('wordmasterCustomWords', JSON.stringify(customVocab));
+        }
+        // Load custom vocabulary
+        function loadCustomVocabulary() {
+            const savedCustom = localStorage.getItem('wordmasterCustomWords');
+            if (savedCustom) {
+                const customVocab = JSON.parse(savedCustom);
+                // Check if these vocabularies already exist
+                customVocab.forEach(item => {
+                    const exists = vocabularyData.some(vocab => 
+                        vocab.english.toLowerCase() === item.english.toLowerCase() && 
+                        vocab.chinese === item.chinese
+                    );
+                    if (!exists) {
+                        vocabularyData.push(item);
+                    }
+                });
+            }
+        }
+        // Show message notification
+        function showMessage(message, type = 'info') {
+            // Check if message element already exists
+            let messageElement = document.getElementById('notification-message');
+            if (messageElement) {
+                messageElement.remove();
+            }
+            messageElement = document.createElement('div');
+            messageElement.id = 'notification-message';
+            messageElement.className = `fixed bottom-6 right-6 px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-y-0 opacity-100 bg-white border border-gray-100`;
+            // Set styles for different types
+            if (type === 'success') {
+                messageElement.innerHTML = `<i class="fa fa-check-circle mr-2 text-green-500"></i>${message}`;
+            } else if (type === 'error') {
+                messageElement.innerHTML = `<i class="fa fa-times-circle mr-2 text-red-500"></i>${message}`;
+            } else {
+                messageElement.innerHTML = `<i class="fa fa-info-circle mr-2 text-accent"></i>${message}`;
+            }
+            document.body.appendChild(messageElement);
+            // Auto disappear after 3 seconds
+            setTimeout(() => {
+                messageElement.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(() => {
+                    messageElement.remove();
+                }, 300);
+            }, 3000);
+        }
+        // Render vocabulary list
+        function renderVocabularyList(filteredVocab = null) {
+            const vocabToRender = filteredVocab || vocabularyData;
+            // Clear table content
+            elements.vocabTableBody.innerHTML = '';
+            vocabToRender.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-gray-50 transition-colors even:bg-gray-50';
+                // Add data-custom attribute for custom vocabulary
+                if (item.isCustom) {
+                    row.dataset.custom = 'true';
+                }
+                row.innerHTML = `
+                    <td class="py-4 px-6 font-medium text-lg">${item.english}</td>
+                    <td class="py-4 px-6 text-lg">${item.chinese}</td>
+                    <td class="py-4 px-6">
+                        <span class="px-3 py-1.5 rounded-full text-xs font-medium ${getCategoryClass(item.category)}">
+                            ${getCategoryName(item.category)}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6">
+                        <button class="text-accent hover:text-accent/80 mr-4 play-pronunciation p-2 rounded-lg hover:bg-gray-50 transition-colors" data-word="${item.english}">
+                            <i class="fa fa-volume-up"></i>
+                        </button>
+                        ${item.isCustom ? `
+                        <button class="text-accent hover:text-blue-700 delete-custom-word p-2 rounded-lg hover:bg-gray-50 transition-colors" 
+                                data-english="${encodeURIComponent(item.english)}" 
+                                data-chinese="${encodeURIComponent(item.chinese)}">
+                            <i class="fa fa-trash"></i>
+                        </button>` : ''}
+                    </td>
+                `;
+                elements.vocabTableBody.appendChild(row);
+            });
+            // Bind events to all "Delete" buttons
+            document.querySelectorAll('.delete-custom-word').forEach(button => {
+                button.addEventListener('click', function() {
+                    const english = decodeURIComponent(this.dataset.english);
+                    const chinese = decodeURIComponent(this.dataset.chinese);
+                    
+                    // Find vocabulary index in original array
+                    const vocabIndex = vocabularyData.findIndex(item => 
+                        item.english === english && item.chinese === chinese
+                    );
+                    
+                    if (vocabIndex !== -1) {
+                        // Show custom delete confirmation modal
+                        showDeleteConfirmModal(english, chinese, vocabIndex);
+                    } else {
+                        showMessage('Vocabulary not found, deletion failed!', 'error');
+                    }
+                });
+            });
+            // Bind events to pronunciation buttons
+            document.querySelectorAll('.play-pronunciation').forEach(button => {
+                button.addEventListener('click', function() {
+                    const word = this.dataset.word;
+                    playPronunciation(word);
+                });
+            });
+        }
+        // Get category class
+        function getCategoryClass(category) {
+            switch(category) {
+                case 'daily': return 'bg-blue-50 text-blue-600';
+                case 'business': return 'bg-green-50 text-green-600';
+                case 'academic': return 'bg-purple-50 text-purple-600';
+                case 'travel': return 'bg-orange-50 text-orange-600';
+                case 'technology': return 'bg-red-50 text-red-600';
+                default: return 'bg-gray-50 text-gray-600';
+            }
+        }
+        // Get category name
+        function getCategoryName(category) {
+            switch(category) {
+                case 'daily': return 'Daily Life';
+                case 'business': return 'Business';
+                case 'academic': return 'Academic';
+                case 'travel': return 'Travel';
+                case 'technology': return 'Technology';
+                default: return 'Other';
+            }
+        }
+        // Filter vocabulary
+        function filterVocabulary() {
+            const searchTerm = elements.vocabSearch.value.toLowerCase();
+            const filtered = vocabularyData.filter(item => 
+                item.english.toLowerCase().includes(searchTerm) || 
+                item.chinese.toLowerCase().includes(searchTerm)
+            );
+            renderVocabularyList(filtered);
+        }
+        // Filter vocabulary by category
+        function filterVocabularyByCategory(category) {
+            // Update filter button styles
+            elements.vocabFilters.forEach(button => {
+                if (button.dataset.category === category) {
+                    button.className = 'vocab-filter px-5 py-2.5 bg-primary text-white rounded-lg text-sm font-medium';
+                } else {
+                    button.className = 'vocab-filter px-5 py-2.5 bg-white text-dark border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors';
+                }
+            });
+            // Reset add vocabulary button style
+            if (elements.addCustomVocabBtn) {
+                elements.addCustomVocabBtn.className = 'vocab-filter px-5 py-2.5 bg-accent text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2';
+            }
+            // Filter vocabulary
+            if (category === 'all') {
+                renderVocabularyList();
+            } else {
+                const filtered = vocabularyData.filter(item => item.category === category);
+                renderVocabularyList(filtered);
+            }
+        }
+        // Play pronunciation - Using Web Speech API
+        function playPronunciation(word) {
+            playSound('pronounce');
+            console.log(`Playing pronunciation: ${word}`);
+            // Check if browser supports Web Speech API
+            if ('speechSynthesis' in window) {
+                // Stop any ongoing pronunciation
+                window.speechSynthesis.cancel();
+                // Create pronunciation instance
+                const utterance = new SpeechSynthesisUtterance(word);
+                // Set language
+                utterance.lang = 'en-US';
+                // Set volume, rate, pitch
+                utterance.volume = 1; // 0 to 1
+                utterance.rate = 0.9; // 0.1 to 10
+                utterance.pitch = 1; // 0 to 2
+                // Play pronunciation
+                window.speechSynthesis.speak(utterance);
+                // Show playing status
+                showMessage(`Playing pronunciation for: ${word}`, 'info');
+            } else {
+                // Fallback, use alert notification
+                alert(`Playing pronunciation for "${word}"`);
+            }
+        }
+        // Play sound effect (simulation)
+        function playSound(type) {
+            if (!gameState.settings.soundEffects) return;
+            console.log(`Playing sound: ${type}`);
+            // Add actual sound effect playing code in real project
+        }
+        // Initialize custom cursor
+        function initCustomCursor() {
+            const cursor = document.getElementById('custom-cursor');
+            let mouseX = 0;
+            let mouseY = 0;
+            let cursorX = 0;
+            let cursorY = 0;
+
+            // Initial cursor display
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.opacity = '1';
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            // Smooth follow effect
+            function animateCursor() {
+                const speed = 0.2; // Follow speed
+                cursorX += (mouseX - cursorX) * speed;
+                cursorY += (mouseY - cursorY) * speed;
+            
+                cursor.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
+                requestAnimationFrame(animateCursor);
+            }
+
+            animateCursor();
+
+            // Hover effect examples
+            const hoverElements = document.querySelectorAll('button, .card-flip, .category-option, .quiz-options > div');
+            hoverElements.forEach(element => {
+                element.addEventListener('mouseenter', () => {
+                    cursor.classList.add('cursor-hover');
+                    // Expand cursor indicator
+                    cursor.style.width = '40px';
+                    cursor.style.height = '40px';
+                    cursor.style.borderWidth = '2px';
+                });
+            
+                element.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('cursor-hover');
+                    // Restore original size
+                    cursor.style.width = '24px';
+                    cursor.style.height = '24px';
+                    cursor.style.borderWidth = '1px';
+                });
+            });
+        }
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+
+
+</body></html>

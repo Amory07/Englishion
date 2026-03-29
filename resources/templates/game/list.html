@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味游戏 - Englishion</title>
+    <link rel="stylesheet" href="/resources/css/bootstrap.min.css">
+    <script src="/resources/js/jquery.slim.min.js"></script>
+    <script src="/resources/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .game-card {
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .game-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #28a745;
+        }
+        .game-info {
+            margin-bottom: 15px;
+        }
+        .game-info-item {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 5px;
+        }
+        .game-description {
+            color: #6c757d;
+            margin-bottom: 15px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .level-badge {
+            font-size: 0.8rem;
+        }
+        .game-action {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">Englishion</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/word/list}">单词学习</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/phrase/list}">词组学习</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/sentence/list}">语句学习</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/article/list}">英语文章</a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link" th:href="@{/game/list}">趣味游戏</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/user/login}">登录</a>
+                    </li>
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/user/register}">注册</a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${session.user != null}">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <span th:text="${session.user.nickname}"></span>
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="#">个人中心</a>
+                            <a class="dropdown-item" th:href="@{/admin/index}" th:if="${session.user.role == 'ADMIN'}">管理后台</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" th:href="@{/user/logout}">退出登录</a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">趣味游戏</h2>
+        
+        <!-- 搜索和筛选 -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form class="form-inline" th:action="@{/game/list}" method="get">
+                    <input type="text" class="form-control mr-2" placeholder="搜索游戏..." name="keyword" th:value="${keyword}">
+                    <select class="form-control mr-2" name="type">
+                        <option value="">全部类型</option>
+                        <option value="单词拼写" th:selected="${type == '单词拼写'}">单词拼写</option>
+                        <option value="听力练习" th:selected="${type == '听力练习'}">听力练习</option>
+                        <option value="语法测试" th:selected="${type == '语法测试'}">语法测试</option>
+                    </select>
+                    <select class="form-control mr-2" name="level">
+                        <option value="">全部难度</option>
+                        <option value="初级" th:selected="${level == '初级'}">初级</option>
+                        <option value="中级" th:selected="${level == '中级'}">中级</option>
+                        <option value="高级" th:selected="${level == '高级'}">高级</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                </form>
+            </div>
+            <div class="col-md-6 text-right">
+                <a th:href="@{/game/add}" class="btn btn-success" th:if="${session.user != null && session.user.role == 'ADMIN'}">添加游戏</a>
+            </div>
+        </div>
+        
+        <!-- 游戏列表 -->
+        <div class="game-list">
+            <div class="game-card" th:each="game : ${gameList}">
+                <div class="game-title" th:text="${game.name}"></div>
+                <div class="game-info">
+                    <span class="game-info-item">
+                        <span class="badge badge-info" th:text="${game.type}"></span>
+                    </span>
+                    <span class="game-info-item">
+                        <span class="level-badge badge" th:classappend="${game.level == '初级' ? 'badge-success' : (game.level == '中级' ? 'badge-warning' : 'badge-danger')}" th:text="${game.level}"></span>
+                    </span>
+                    <span class="game-info-item">⏱️ <span th:text="${game.duration}"></span>分钟</span>
+                </div>
+                <div class="game-description" th:text="${game.description}"></div>
+                <div class="game-action">
+                    <a th:href="@{/game/play/{id}(id=${game.id})}" class="btn btn-success">开始游戏</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="pagination justify-content-center mt-4">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${page == 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="?page=1&pageSize=${pageSize}&type=${type}&level=${level}">首页</a>
+                </li>
+                <li class="page-item" th:classappend="${page == 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="?page=${page-1}&pageSize=${pageSize}&type=${type}&level=${level}">上一页</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}" th:classappend="${i == page ? 'active' : ''}">
+                    <a class="page-link" href="?page=${i}&pageSize=${pageSize}&type=${type}&level=${level}" th:text="${i}"></a>
+                </li>
+                <li class="page-item" th:classappend="${page == totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="?page=${page+1}&pageSize=${pageSize}&type=${type}&level=${level}">下一页</a>
+                </li>
+                <li class="page-item" th:classappend="${page == totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="?page=${totalPages}&pageSize=${pageSize}&type=${type}&level=${level}">末页</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

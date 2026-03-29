@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Learning - Englishion</title>
+  <link rel="stylesheet" th:href="@{/resources/css/tailwind.min.css}">
+  <link rel="stylesheet" th:href="@{/resources/css/font-awesome.min.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --secondary: #10b981;
+      --accent: #f97316;
+      --dark: #1e293b;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    /* Card Animations */
+    .card-hover {
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .word-card {
+      min-height: 300px;
+    }
+    
+    /* Button Animations */
+    .btn-primary {
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      border: none;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+      transform: translateY(-2px);
+    }
+    
+    /* Navbar Customization */
+    .nav-link {
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: #4facfe;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .nav-item.active .nav-link {
+      color: #4facfe;
+      font-weight: 600;
+    }
+    
+    .nav-item.active .nav-link::after {
+      width: 100%;
+    }
+    
+    /* Word Category Badge */
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+    
+    /* Search Bar Styles */
+    .search-input {
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(5px);
+      color: white;
+      transition: all 0.3s ease;
+    }
+    
+    .search-input:focus {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #4facfe;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.25);
+      outline: none;
+    }
+    
+    /* Frequency Badge */
+    .frequency-badge {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen">
+<!-- 导航栏 -->
+<nav id="navbar" class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-lg shadow-md transition-all duration-300">
+  <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+    <a th:href="@{/}" class="flex items-center space-x-2">
+      <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-2 rounded-lg shadow-lg">
+        <i class="fa fa-language text-xl"></i>
+      </div>
+      <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">Englishion</span>
+    </a>
+
+    <div class="hidden md:flex items-center space-x-8">
+      <a th:href="@{/}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Home</a>
+      <a th:href="@{/word/detail}" class="nav-link font-medium text-blue-500 border-b-2 border-blue-500 pb-1">Word Learning</a>
+      <a th:href="@{/phrase/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Phrase Learning</a>
+      <a th:href="@{/sentence/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Sentence Learning</a>
+      <a th:href="@{/article/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">English Articles</a>
+      <a th:href="@{/game/game_list}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Fun Games</a>
+
+      <!-- 用户操作 -->
+      <div class="flex items-center space-x-4">
+        <div th:if="${session.user == null}">
+          <a th:href="@{/user/login}" class="px-4 py-2 rounded-lg text-blue-500 border border-blue-500 hover:bg-blue-500/5 transition-all duration-300">Login</a>
+          <a th:href="@{/user/register}" class="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:shadow-lg transition-all duration-300">Register</a>
+        </div>
+        <div th:if="${session.user != null}" class="relative group">
+          <button class="px-4 py-2 rounded-lg bg-gray-100/80 backdrop-blur hover:bg-gray-200 transition-all duration-300 flex items-center space-x-2 shadow-sm">
+            <i class="fa fa-user-circle text-primary"></i>
+            <span th:text="${session.user.nickname}"></span>
+            <i class="fa fa-angle-down"></i>
+          </button>
+          <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block z-10">
+            <a th:href="@{/user/center}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-user mr-2"></i>User Center
+            </a>
+            <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-cog mr-2"></i>Admin Panel
+            </a>
+            <a th:href="@{/user/logout}" class="block px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-sign-out mr-2"></i>Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 移动端菜单按钮 -->
+    <button id="menuBtn" class="md:hidden text-dark">
+      <i class="fa fa-bars text-2xl"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- 移动端导航菜单 -->
+<div id="mobileMenu" class="hidden md:hidden bg-white shadow-lg absolute w-full z-40">
+  <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+    <a th:href="@{/}" class="py-2 font-medium text-dark hover:text-primary">Home</a>
+    <a th:href="@{/word/detail}" class="py-2 font-medium text-primary">Word Learning</a>
+    <a th:href="@{/phrase/detail}" class="py-2 font-medium text-dark hover:text-primary">Phrase Learning</a>
+    <a th:href="@{/sentence/detail}" class="py-2 font-medium text-dark hover:text-primary">Sentence Learning</a>
+    <a th:href="@{/article/detail}" class="py-2 font-medium text-dark hover:text-primary">English Articles</a>
+    <a th:href="@{/game/game_list}" class="py-2 font-medium text-dark hover:text-primary">Fun Games</a>
+    <div th:if="${session.user == null}" class="flex flex-col space-y-2 pt-2 border-t border-gray-100">
+      <a th:href="@{/user/login}" class="py-2 px-4 rounded-lg text-center text-primary border border-primary">Login</a>
+      <a th:href="@{/user/register}" class="py-2 px-4 rounded-lg text-center bg-primary text-white">Register</a>
+    </div>
+    <div th:if="${session.user != null}" class="pt-2 border-t border-gray-100">
+      <div class="bg-gray-100 p-3 rounded-lg mb-3">
+        <div class="flex items-center space-x-3">
+          <div class="bg-primary/20 p-2 rounded-full">
+            <i class="fa fa-user-circle text-primary"></i>
+          </div>
+          <div>
+            <div class="font-medium" th:text="${session.user.nickname}"></div>
+            <div class="text-xs text-gray-500" th:text="${session.user.username}"></div>
+          </div>
+        </div>
+      </div>
+      <a th:href="@{/user/center}" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-user mr-2"></i>User Center
+      </a>
+      <a th:href="@{/user/logout}" class="block py-2 px-4 text-red-600 hover:bg-gray-100 rounded-lg">
+        <i class="fa fa-sign-out mr-2"></i>Logout
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 主内容区 -->
+<section class="pt-28 pb-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h1 class="text-3xl md:text-4xl font-bold mb-4 text-white drop-shadow-lg">Word Learning</h1>
+      <p class="text-white/90 max-w-2xl mx-auto">Master common English words, expand your vocabulary, and build a solid foundation for English learning</p>
+    </div>
+
+    <!-- 搜索和筛选 -->
+    <div class="bg-white/90 backdrop-blur-lg rounded-xl shadow-lg p-6 mb-10 transform hover:shadow-xl transition-all duration-300">
+      <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1">
+          <div class="relative">
+            <input type="text" id="wordSearch" placeholder="搜索单词..."
+                   class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300">
+            <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <select id="categoryFilter" class="px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300">
+            <option value="all">All Categories</option>
+            <option value="daily">Daily Life</option>
+            <option value="business">Business English</option>
+            <option value="travel">Travel English</option>
+            <option value="academic">Academic English</option>
+          </select>
+          <select id="levelFilter" class="px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300">
+            <option value="all">All Levels</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 快速筛选标签 -->
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button class="px-3 py-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full text-sm shadow-md hover:shadow-lg transition-all duration-300">Top 100 Words</button>
+        <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm transition-colors">Verbs</button>
+        <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm transition-colors">Nouns</button>
+        <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm transition-colors">Adjectives</button>
+        <button class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm transition-colors">Adverbs</button>
+      </div>
+    </div>
+
+    <!-- 单词详情区域 - 当访问单个单词时显示 -->
+    <div th:if="${word != null}" class="bg-white/90 backdrop-blur-lg rounded-xl shadow-lg p-8 mb-8 transform hover:shadow-xl transition-all duration-300">
+      <div class="flex justify-between items-start mb-6">
+        <h3 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600" th:text="${word.word}"></h3>
+        <span class="px-3 py-1 frequency-badge rounded-full text-sm" th:text="${word.frequency}"></span>
+      </div>
+      <p class="text-2xl text-gray-700 mb-6" th:text="${word.phonetic}"></p>
+      <div class="mb-6">
+        <p class="text-xl text-gray-600 italic" th:text="${word.meaning}"></p>
+      </div>
+      <div class="flex items-center gap-3 text-gray-500 mb-8">
+        <span class="category-badge" th:text="${word.category}"></span>
+        <button class="text-xl text-gray-400 hover:text-primary transition-colors">
+          <i class="fa fa-volume-up"></i>
+        </button>
+        <button class="text-xl text-gray-400 hover:text-red-500 transition-colors">
+          <i class="fa fa-heart-o"></i>
+        </button>
+      </div>
+      <div class="border-t border-gray-100 pt-6">
+        <h4 class="text-lg font-medium mb-3">Example:</h4>
+        <p class="text-gray-600 text-base" th:text="${word.example != null ? word.example : ''}"></p>
+        <p class="text-gray-600 text-base mt-3" th:text="${word.exampleTranslation != null ? word.exampleTranslation : ''}"></p>
+      </div>
+      <div class="mt-8">
+        <a th:href="@{/word/detail}" class="px-6 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all duration-300">
+          <i class="fa fa-arrow-left mr-2"></i>Back to Word List
+        </a>
+      </div>
+    </div>
+
+    <!-- 单词卡片区域 - 当访问单词列表时显示 -->
+    <div th:if="${words != null}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- 单词卡片 - 从数据库加载 -->
+      <div class="bg-white rounded-xl shadow-md p-6 card-hover word-card" th:each="wordItem : ${words}">
+        <div class="flex justify-between items-start mb-4">
+          <h3 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600" th:text="${wordItem.word}"></h3>
+          <span class="px-2 py-1 frequency-badge rounded-full text-sm" th:text="${wordItem.frequency}"></span>
+        </div>
+        <p class="text-xl text-gray-700 mb-4" th:text="${wordItem.phonetic}"></p>
+        <div class="mb-4">
+          <p class="text-gray-600 italic" th:text="${wordItem.meaning}"></p>
+        </div>
+        <div class="flex items-center gap-2 text-gray-500 mb-6">
+          <span class="category-badge" th:text="${wordItem.category}"></span>
+          <button class="text-gray-400 hover:text-primary transition-colors">
+            <i class="fa fa-volume-up"></i>
+          </button>
+          <button class="text-gray-400 hover:text-red-500 transition-colors">
+            <i class="fa fa-heart-o"></i>
+          </button>
+        </div>
+        <div class="border-t border-gray-100 pt-4">
+          <h4 class="font-medium mb-2">Example:</h4>
+          <p class="text-gray-600 text-sm" th:text="${wordItem.example != null ? wordItem.example : ''}"></p>
+        </div>
+        <a th:href="@{/word/detail/{id}(id=${wordItem.id})}" class="block mt-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-lg text-center text-sm font-medium hover:shadow-lg transition-all duration-300">
+          View details <i class="fa fa-arrow-right ml-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- 单词数量统计 -->
+    <div class="mt-8 text-center text-white/90">
+      <p class="text-lg"><i class="fa fa-book mr-2"></i>Total words: <span th:text="${words.size()}"></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 底部 -->
+<footer class="bg-dark/95 text-white py-12 backdrop-blur-md">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center space-x-2 mb-6">
+          <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-2 rounded-lg shadow-lg">
+            <i class="fa fa-language text-xl"></i>
+          </div>
+          <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">Englishion</span>
+        </div>
+        <p class="text-gray-400 mb-6">Make English learning simple and fun</p>
+        <div class="flex space-x-4">
+          <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-facebook"></i></a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-twitter"></i></a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-instagram"></i></a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold mb-6">Quick Links</h3>
+        <ul class="space-y-3">
+          <li><a th:href="@{/}" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
+          <li><a th:href="@{/word/detail}" class="text-gray-400 hover:text-white transition-colors">Word Learning</a></li>
+          <li><a th:href="@{/phrase/detail}" class="text-gray-400 hover:text-white transition-colors">Phrase Learning</a></li>
+          <li><a th:href="@{/sentence/detail}" class="text-gray-400 hover:text-white transition-colors">Sentence Learning</a></li>
+          <li><a th:href="@{/article/detail}" class="text-gray-400 hover:text-white transition-colors">English Articles</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold mb-6">Help & Support</h3>
+        <ul class="space-y-3">
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">FAQ</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Study Guide</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold mb-6">Subscribe to Updates</h3>
+        <p class="text-gray-400 mb-4">Get the latest English learning resources and tips</p>
+        <div class="flex">
+          <input type="email" placeholder="Your email address" class="px-4 py-2 rounded-l-lg w-full focus:outline-none text-dark">
+          <button class="bg-primary hover:bg-primary/90 transition-colors px-4 py-2 rounded-r-lg">
+            <i class="fa fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-800 mt-10 pt-6 text-center text-gray-500">
+      <p>&copy; @2025 Englishion English Learning Platform. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  document.getElementById('menuBtn').addEventListener('click', function() {
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenu.classList.toggle('hidden');
+  });
+
+  // 搜索和筛选功能
+  function applyFilters() {
+    const searchTerm = document.getElementById('wordSearch').value.trim().toLowerCase();
+    const category = document.getElementById('categoryFilter').value;
+    const level = document.getElementById('levelFilter').value;
+    
+    // 构建查询参数
+    let queryParams = new URLSearchParams();
+    if (searchTerm) queryParams.append('keyword', searchTerm);
+    if (category && category !== 'all') queryParams.append('category', category);
+    if (level && level !== 'all') queryParams.append('level', level);
+    
+    // 发送AJAX请求获取筛选后的单词列表
+    fetch('/word/search?' + queryParams.toString())
+      .then(response => response.json())
+      .then(data => {
+        if (data.code === 200 && data.data) {
+          updateWordList(data.data);
+        } else {
+          console.error('搜索失败:', data.message);
+        }
+      })
+      .catch(error => {
+        console.error('请求错误:', error);
+      });
+  }
+  
+  // 更新单词列表显示
+  function updateWordList(words) {
+    const wordListContainer = document.querySelector('.grid');
+    if (!wordListContainer) return;
+    
+    // 清空现有内容
+    wordListContainer.innerHTML = '';
+    
+    if (words.length === 0) {
+      // 显示无结果提示
+      const noResult = document.createElement('div');
+      noResult.className = 'col-span-full text-center py-10 bg-white/90 backdrop-blur-lg rounded-xl';
+      noResult.innerHTML = `
+        <i class="fa fa-search text-4xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-500">未找到匹配的单词</h3>
+        <p class="text-gray-400 mt-2">请尝试使用其他关键词或筛选条件</p>
+      `;
+      wordListContainer.appendChild(noResult);
+      
+      // 更新单词数量统计
+      document.querySelector('.text-center.text-white\/90 p span').textContent = '0';
+      return;
+    }
+    
+    // 更新单词数量统计
+    document.querySelector('.text-center.text-white\/90 p span').textContent = words.length;
+    
+    // 创建新的单词卡片
+    words.forEach(word => {
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow-md p-6 card-hover word-card';
+      card.innerHTML = `
+        <div class="flex justify-between items-start mb-4">
+          <h3 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">${word.word}</h3>
+          <span class="px-2 py-1 frequency-badge rounded-full text-sm">${word.frequency || ''}</span>
+        </div>
+        <p class="text-xl text-gray-700 mb-4">${word.phonetic || ''}</p>
+        <div class="mb-4">
+          <p class="text-gray-600 italic">${word.meaning || ''}</p>
+        </div>
+        <div class="flex items-center gap-2 text-gray-500 mb-6">
+          <span class="category-badge">${word.category || ''}</span>
+          <button class="text-gray-400 hover:text-primary transition-colors" onclick="playPronunciation('${word.word}')">
+            <i class="fa fa-volume-up"></i>
+          </button>
+          <button class="text-gray-400 hover:text-red-500 transition-colors" onclick="addFavorite(${word.id})">
+            <i class="fa fa-heart-o"></i>
+          </button>
+        </div>
+        <div class="border-t border-gray-100 pt-4">
+          <h4 class="font-medium mb-2">Example:</h4>
+          <p class="text-gray-600 text-sm">${word.example || ''}</p>
+        </div>
+        <a href="/word/detail/${word.id}" class="block mt-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-lg text-center text-sm font-medium hover:shadow-lg transition-all duration-300">
+          View details <i class="fa fa-arrow-right ml-1"></i>
+        </a>
+      `;
+      wordListContainer.appendChild(card);
+    });
+  }
+  
+  // 播放发音功能
+  function playPronunciation(word) {
+    // 这里可以集成语音播放API
+    alert(`播放单词 "${word}" 的发音（功能开发中）`);
+  }
+  
+  // 添加到收藏功能
+  function addFavorite(wordId) {
+    fetch('/word/addFavorite', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ id: wordId })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.code === 200) {
+        alert('已添加到收藏！');
+      } else {
+        alert('添加失败：' + (data.message || '未知错误'));
+      }
+    })
+    .catch(error => {
+      console.error('请求错误:', error);
+      alert('添加失败，请稍后重试');
+    });
+  }
+  
+  // 快速筛选标签点击事件
+  document.querySelectorAll('.flex.flex-wrap.gap-2 button').forEach(button => {
+    button.addEventListener('click', function() {
+      // 移除其他按钮的选中状态
+      document.querySelectorAll('.flex.flex-wrap.gap-2 button').forEach(btn => {
+        btn.classList.remove('bg-gradient-to-r', 'from-blue-500', 'to-purple-600', 'text-white');
+        btn.classList.add('bg-gray-100', 'hover:bg-gray-200');
+      });
+      
+      // 添加当前按钮的选中状态
+      this.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+      this.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-purple-600', 'text-white');
+      
+      // 这里可以根据按钮文本实现不同的快速筛选逻辑
+      const filterType = this.textContent.trim().toLowerCase();
+      console.log('快速筛选:', filterType);
+      // 可以根据需要实现特定的筛选逻辑
+    });
+  });
+  
+  // 为搜索框添加输入事件监听
+  document.getElementById('wordSearch').addEventListener('input', function() {
+    // 使用防抖处理，避免频繁请求
+    clearTimeout(this.searchTimeout);
+    this.searchTimeout = setTimeout(applyFilters, 300);
+  });
+  
+  // 为筛选下拉框添加改变事件监听
+  document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+  document.getElementById('levelFilter').addEventListener('change', applyFilters);
+  
+  // 初始化页面时检查URL参数中的筛选条件
+  document.addEventListener('DOMContentLoaded', function() {
+    // 从URL获取查询参数
+    const urlParams = new URLSearchParams(window.location.search);
+    const category = urlParams.get('category');
+    const level = urlParams.get('level');
+    const keyword = urlParams.get('keyword');
+    
+    // 设置筛选条件
+    if (category) document.getElementById('categoryFilter').value = category;
+    if (level) document.getElementById('levelFilter').value = level;
+    if (keyword) document.getElementById('wordSearch').value = keyword;
+    
+    // 如果有筛选条件，自动应用筛选
+    if (category || level || keyword) {
+      applyFilters();
+    }
+  });
+</script>
+</body>
+</html>

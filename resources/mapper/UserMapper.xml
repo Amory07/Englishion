@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.englishionism.dao.UserDao">
+
+    <resultMap id="UserResultMap" type="com.englishionism.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="role" property="role"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="avatar" property="avatar"/>
+        <result column="nickname" property="nickname"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="learning_level" property="learningLevel"/>
+        <result column="total_points" property="totalPoints"/>
+        <result column="consecutive_days" property="consecutiveDays"/>
+    </resultMap>
+
+    <select id="findByUsername" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM user WHERE username = #{username}
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="UserResultMap">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.englishionism.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (username, password, email, phone, role, status, create_time, last_login_time, avatar, nickname, gender, age, learning_level, total_points, consecutive_days)
+        VALUES (#{username}, #{password}, #{email}, #{phone}, #{role}, #{status}, #{createTime}, #{lastLoginTime}, #{avatar}, #{nickname}, #{gender}, #{age}, #{learningLevel}, #{totalPoints}, #{consecutiveDays})
+    </insert>
+
+    <update id="update" parameterType="com.englishionism.entity.User">
+        UPDATE user
+        SET username = #{username},
+            password = #{password},
+            email = #{email},
+            phone = #{phone},
+            role = #{role},
+            status = #{status},
+            create_time = #{createTime},
+            last_login_time = #{lastLoginTime},
+            avatar = #{avatar},
+            nickname = #{nickname},
+            gender = #{gender},
+            age = #{age},
+            learning_level = #{learningLevel},
+            total_points = #{totalPoints},
+            consecutive_days = #{consecutiveDays}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+
+    <select id="findByPage" resultMap="UserResultMap">
+        SELECT * FROM user LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM user
+    </select>
+
+    <select id="findByRole" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM user WHERE role = #{role}
+    </select>
+
+    <select id="findByStatus" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM user WHERE status = #{status}
+    </select>
+
+    <update id="updateLastLoginTime">
+        UPDATE user SET last_login_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE user SET password = #{password} WHERE id = #{id}
+    </update>
+
+</mapper>

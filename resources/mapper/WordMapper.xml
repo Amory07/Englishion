@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.englishionism.dao.WordDao">
+
+    <resultMap id="WordResultMap" type="com.englishionism.entity.Word">
+        <id column="id" property="id"/>
+        <result column="word" property="word"/>
+        <result column="phonetic" property="phonetic"/>
+        <result column="definition" property="definition"/>
+        <result column="example" property="example"/>
+        <result column="category" property="category"/>
+        <result column="level" property="level"/>
+        <result column="correct_count" property="correctCount"/>
+        <result column="wrong_count" property="wrongCount"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Long" resultMap="WordResultMap">
+        SELECT * FROM word WHERE id = #{id}
+    </select>
+
+    <select id="findByWord" parameterType="String" resultMap="WordResultMap">
+        SELECT * FROM word WHERE word = #{word}
+    </select>
+
+    <insert id="insert" parameterType="com.englishionism.entity.Word" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO word (word, phonetic, definition, example, category, level, correct_count, wrong_count, create_time)
+        VALUES (#{word}, #{phonetic}, #{definition}, #{example}, #{category}, #{level}, #{correctCount}, #{wrongCount}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.englishionism.entity.Word">
+        UPDATE word
+        SET word = #{word},
+            phonetic = #{phonetic},
+            definition = #{definition},
+            example = #{example},
+            category = #{category},
+            level = #{level},
+            correct_count = #{correctCount},
+            wrong_count = #{wrongCount},
+            create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM word WHERE id = #{id}
+    </delete>
+
+    <select id="findByPage" resultMap="WordResultMap">
+        SELECT * FROM word LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByCategory" resultMap="WordResultMap">
+        SELECT * FROM word WHERE category = #{category} LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByLevel" parameterType="Integer" resultMap="WordResultMap">
+        SELECT * FROM word WHERE level = #{level}
+    </select>
+
+    <select id="search" parameterType="String" resultMap="WordResultMap">
+        SELECT * FROM word WHERE word LIKE CONCAT('%', #{keyword}, '%') OR definition LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM word
+    </select>
+
+    <select id="countByCategory" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM word WHERE category = #{category}
+    </select>
+
+    <update id="updateWordStats">
+        UPDATE word
+        <choose>
+            <when test="isCorrect == true">
+                SET correct_count = correct_count + 1
+            </when>
+            <otherwise>
+                SET wrong_count = wrong_count + 1
+            </otherwise>
+        </choose>
+        WHERE id = #{id}
+    </update>
+
+    <select id="findRandomWords" parameterType="int" resultMap="WordResultMap">
+        SELECT * FROM word ORDER BY RAND() LIMIT #{count}
+    </select>
+
+    <select id="findErrorWords" parameterType="int" resultMap="WordResultMap">
+        SELECT * FROM word WHERE wrong_count > 0 ORDER BY wrong_count DESC LIMIT #{limit}
+    </select>
+
+</mapper>

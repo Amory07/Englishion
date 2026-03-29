@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.englishionism.dao.PhraseDao">
+
+    <resultMap id="PhraseResultMap" type="com.englishionism.entity.Phrase">
+        <id column="id" property="id"/>
+        <result column="phrase" property="phrase"/>
+        <result column="meaning" property="meaning"/>
+        <result column="example" property="example"/>
+        <result column="category" property="category"/>
+        <result column="source" property="source"/>
+        <result column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Long" resultMap="PhraseResultMap">
+        SELECT * FROM phrase WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.englishionism.entity.Phrase" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO phrase (phrase, meaning, example, category, source, user_id, status, create_time)
+        VALUES (#{phrase}, #{meaning}, #{example}, #{category}, #{source}, #{userId}, #{status}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.englishionism.entity.Phrase">
+        UPDATE phrase
+        SET phrase = #{phrase},
+            meaning = #{meaning},
+            example = #{example},
+            category = #{category},
+            source = #{source},
+            user_id = #{userId},
+            status = #{status},
+            create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM phrase WHERE id = #{id}
+    </delete>
+
+    <select id="findByPage" resultMap="PhraseResultMap">
+        SELECT * FROM phrase LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByCategory" parameterType="String" resultMap="PhraseResultMap">
+        SELECT * FROM phrase WHERE category = #{category}
+    </select>
+
+    <select id="findByUserId" parameterType="Integer" resultMap="PhraseResultMap">
+        SELECT * FROM phrase WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByStatus" parameterType="String" resultMap="PhraseResultMap">
+        SELECT * FROM phrase WHERE status = #{status}
+    </select>
+
+    <select id="search" parameterType="String" resultMap="PhraseResultMap">
+        SELECT * FROM phrase WHERE phrase LIKE CONCAT('%', #{keyword}, '%') OR meaning LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM phrase
+    </select>
+    
+    <select id="findAll" resultMap="PhraseResultMap">
+        SELECT * FROM phrase WHERE status = 'APPROVED' ORDER BY create_time DESC
+    </select>
+
+</mapper>

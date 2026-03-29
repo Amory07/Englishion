@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phrase Solitaire - English Learning Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4A6FA5',
+                        secondary: '#6B8A7A',
+                        accent: '#F3A712',
+                        dark: '#2D3047',
+                        light: '#F7F7F9'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-flip {
+                perspective: 1000px;
+            }
+            .phrase-animation {
+                animation: fadeIn 0.5s ease-in;
+            }
+            .success-animation {
+                animation: successPulse 0.5s ease-in-out;
+            }
+            .error-shake {
+                animation: shake 0.5s ease-in-out;
+            }
+        }
+    </style>
+    <style>
+        body {
+            background-color: #F7F7F9;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(74, 111, 165, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 80% 60%, rgba(107, 138, 122, 0.05) 0%, transparent 30%);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .phrase-history {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .phrase-history::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .phrase-history::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .phrase-history::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 2px;
+        }
+        
+        .timer-progress {
+            transition: width 1s linear;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-gamepad text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-dark">Phrase Solitaire</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="score-display" class="font-semibold text-primary">
+                    Score: <span id="score">0</span>
+                </div>
+                <button id="settings-btn" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-cog text-secondary"></i>
+                </button>
+                <a href="/Englishion/game/list" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-arrow-left text-secondary"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主游戏区域 -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+        <!-- 游戏信息区域 -->
+        <div class="mb-8">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-dark">Current Round</h2>
+                        <p id="round-info" class="text-sm text-gray-500">Round: <span id="current-round">1</span>/<span id="total-rounds">10</span></p>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-semibold text-dark">Time Remaining</h2>
+                        <div class="relative h-2 bg-gray-100 rounded-full mt-2">
+                            <div id="timer-bar" class="timer-progress absolute top-0 left-0 h-full bg-accent rounded-full" style="width: 100%"></div>
+                        </div>
+                        <p id="time-left" class="text-sm text-gray-500 mt-1">30s</p>
+                    </div>
+                </div>
+                
+                <!-- 游戏提示 -->
+                <div id="game-instruction" class="bg-light rounded-lg p-4 mb-4">
+                    <h3 class="font-medium text-dark mb-2">Game Rules</h3>
+                    <p class="text-sm text-gray-600">Based on the given phrase, use the first letter of the last word to start a new phrase. Chain as many phrases as possible!</p>
+                </div>
+                
+                <!-- 词组展示 -->
+                <div id="phrase-container" class="bg-light rounded-lg p-6 mb-4 min-h-[100px] flex items-center justify-center">
+                    <h3 id="current-phrase" class="text-2xl font-bold text-primary phrase-animation">Welcome to learning</h3>
+                </div>
+                
+                <!-- 输入区域 -->
+                <div id="input-container" class="mb-4">
+                    <label for="phrase-input" class="block text-sm font-medium text-gray-700 mb-2">Enter接龙 phrase:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="phrase-input" placeholder="Example: Learning new skills" 
+                               class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                        <button id="submit-btn" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                            Submit
+                        </button>
+                    </div>
+                    <p id="feedback" class="mt-2 text-sm text-gray-500"></p>
+                </div>
+                
+                <!-- 历史记录 -->
+                <div>
+                    <h3 class="font-medium text-dark mb-2">Phrase History</h3>
+                    <div id="phrase-history" class="phrase-history bg-gray-50 rounded-lg p-3">
+                        <div class="text-sm text-gray-400 italic">No history yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏统计 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500">Correct Phrases</h4>
+                        <p id="correct-phrases" class="text-2xl font-bold text-secondary">0</p>
+                    </div>
+                    <div class="p-3 bg-secondary/10 rounded-full">
+                        <i class="fa fa-check text-secondary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500">Wrong Phrases</h4>
+                        <p id="wrong-phrases" class="text-2xl font-bold text-red-500">0</p>
+                    </div>
+                    <div class="p-3 bg-red-500/10 rounded-full">
+                        <i class="fa fa-times text-red-500 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500">Combo Count</h4>
+                        <p id="combo-count" class="text-2xl font-bold text-accent">0</p>
+                    </div>
+                    <div class="p-3 bg-accent/10 rounded-full">
+                        <i class="fa fa-fire text-accent text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 游戏结束模态框 -->
+    <div id="game-over-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="inline-block p-4 bg-primary/10 rounded-full mb-4">
+                    <i class="fa fa-trophy text-primary text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-dark mb-2">Game Over!</h2>
+                <p class="text-gray-500 mb-6">Congratulations on completing the phrase solitaire challenge</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-light rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Final Score</p>
+                        <p id="final-score" class="text-3xl font-bold text-primary">0</p>
+                    </div>
+                    <div class="bg-light rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Accuracy Rate</p>
+                        <p id="accuracy-rate" class="text-3xl font-bold text-secondary">0%</p>
+                    </div>
+                </div>
+                
+                <button id="restart-btn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium mb-3">
+                    Restart
+                </button>
+                <button id="close-modal-btn" class="w-full py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                    Back to Game List
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-dark">Game Settings</h2>
+                <button id="close-settings-btn" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Game Difficulty</label>
+                <select id="difficulty-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                    <option value="easy">Easy (45s/round)</option>
+                    <option value="medium" selected>Medium (30s/round)</option>
+                    <option value="hard">Hard (20s/round)</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Number of Rounds</label>
+                <select id="rounds-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                    <option value="5">5 rounds</option>
+                    <option value="10" selected>10 rounds</option>
+                    <option value="15">15 rounds</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center mb-6">
+                <input type="checkbox" id="sound-toggle" checked class="mr-2">
+                <label for="sound-toggle" class="text-sm text-gray-700">Sound Effects</label>
+            </div>
+            
+            <button id="save-settings-btn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                Save Settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据和状态
+        const gameState = {
+            score: 0,
+            currentRound: 1,
+            totalRounds: 10,
+            correctPhrases: 0,
+            wrongPhrases: 0,
+            comboCount: 0,
+            maxCombo: 0,
+            timePerRound: 30, // seconds
+            timeRemaining: 30,
+            timer: null,
+            currentPhrase: "Welcome to learning",
+            phraseHistory: [],
+            soundEnabled: true,
+            dictionary: [
+                // Preset phrase data
+                "Welcome to learning",
+                "Learning new skills",
+                "Skills development program",
+                "Program your future",
+                "Future is bright",
+                "Bright and early",
+                "Early morning exercise",
+                "Exercise daily routine",
+                "Routine makes perfect",
+                "Perfect your English",
+                "English language skills",
+                "Skills for success",
+                "Success comes from hard work",
+                "Work smart not hard",
+                "Hard work pays off",
+                "Off to a great start",
+                "Start your journey today",
+                "Today is a new day",
+                "Day by day improvement",
+                "Improvement through practice"
+            ]
+        };
+
+        // DOM elements
+        const elements = {
+            currentPhrase: document.getElementById('current-phrase'),
+            phraseInput: document.getElementById('phrase-input'),
+            submitBtn: document.getElementById('submit-btn'),
+            feedback: document.getElementById('feedback'),
+            phraseHistory: document.getElementById('phrase-history'),
+            scoreDisplay: document.getElementById('score'),
+            currentRound: document.getElementById('current-round'),
+            totalRounds: document.getElementById('total-rounds'),
+            timeLeft: document.getElementById('time-left'),
+            timerBar: document.getElementById('timer-bar'),
+            correctPhrases: document.getElementById('correct-phrases'),
+            wrongPhrases: document.getElementById('wrong-phrases'),
+            comboCount: document.getElementById('combo-count'),
+            gameOverModal: document.getElementById('game-over-modal'),
+            finalScore: document.getElementById('final-score'),
+            accuracyRate: document.getElementById('accuracy-rate'),
+            restartBtn: document.getElementById('restart-btn'),
+            closeModalBtn: document.getElementById('close-modal-btn'),
+            settingsBtn: document.getElementById('settings-btn'),
+            settingsModal: document.getElementById('settings-modal'),
+            closeSettingsBtn: document.getElementById('close-settings-btn'),
+            difficultySelect: document.getElementById('difficulty-select'),
+            roundsSelect: document.getElementById('rounds-select'),
+            soundToggle: document.getElementById('sound-toggle'),
+            saveSettingsBtn: document.getElementById('save-settings-btn')
+        };
+
+        // Initialize game
+        function initGame() {
+            updateDisplay();
+            startTimer();
+            setupEventListeners();
+        }
+
+        // Update display
+        function updateDisplay() {
+            elements.currentPhrase.textContent = gameState.currentPhrase;
+            elements.scoreDisplay.textContent = gameState.score;
+            elements.currentRound.textContent = gameState.currentRound;
+            elements.totalRounds.textContent = gameState.totalRounds;
+            elements.correctPhrases.textContent = gameState.correctPhrases;
+            elements.wrongPhrases.textContent = gameState.wrongPhrases;
+            elements.comboCount.textContent = gameState.comboCount;
+            updatePhraseHistory();
+        }
+
+        // Update phrase history
+        function updatePhraseHistory() {
+            if (gameState.phraseHistory.length === 0) {
+                elements.phraseHistory.innerHTML = '<div class="text-sm text-gray-400 italic">No history yet</div>';
+                return;
+            }
+
+            elements.phraseHistory.innerHTML = gameState.phraseHistory.map((phrase, index) => 
+                `<div class="text-sm mb-1 flex items-center">
+                    <span class="text-xs text-gray-500 mr-2">${index + 1}.</span>
+                    <span>${phrase}</span>
+                </div>`
+            ).join('');
+            
+            // Scroll to bottom
+            elements.phraseHistory.scrollTop = elements.phraseHistory.scrollHeight;
+        }
+
+        // Start timer
+        function startTimer() {
+            gameState.timeRemaining = gameState.timePerRound;
+            updateTimerDisplay();
+            
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timeRemaining--;
+                updateTimerDisplay();
+                
+                if (gameState.timeRemaining <= 0) {
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            elements.timeLeft.textContent = `${gameState.timeRemaining}s`;
+            const progress = (gameState.timeRemaining / gameState.timePerRound) * 100;
+            elements.timerBar.style.width = `${progress}%`;
+            
+            // Add warning color when time is less than 10 seconds
+            if (gameState.timeRemaining <= 10) {
+                elements.timerBar.classList.add('bg-red-500');
+                elements.timerBar.classList.remove('bg-accent');
+            } else {
+                elements.timerBar.classList.add('bg-accent');
+                elements.timerBar.classList.remove('bg-red-500');
+            }
+        }
+
+        // Handle time up
+        function handleTimeUp() {
+            clearInterval(gameState.timer);
+            elements.feedback.textContent = 'Time is up! Get ready for the next phrase.';
+            elements.feedback.classList.add('text-red-500');
+            elements.feedback.classList.remove('text-green-500');
+            
+            gameState.wrongPhrases++;
+            gameState.comboCount = 0;
+            
+            setTimeout(() => {
+                nextRound();
+            }, 2000);
+        }
+
+        // Check if phrase is valid
+        function isValidPhrase(userPhrase) {
+            // Check if empty
+            if (!userPhrase || userPhrase.trim() === '') {
+                return false;
+            }
+            
+            // Get last word of current phrase
+            const currentWords = gameState.currentPhrase.trim().split(' ');
+            const lastWord = currentWords[currentWords.length - 1].toLowerCase();
+            const lastChar = lastWord.charAt(0);
+            
+            // Get first word of user input
+            const userWords = userPhrase.trim().split(' ');
+            if (userWords.length < 2) {
+                return false; // Must be a phrase (at least two words)
+            }
+            
+            const firstWord = userWords[0].toLowerCase();
+            const firstChar = firstWord.charAt(0);
+            
+            // Check if first letters match
+            return firstChar === lastChar;
+        }
+
+        // Submit phrase
+        function submitPhrase() {
+            const userPhrase = elements.phraseInput.value.trim();
+            
+            if (isValidPhrase(userPhrase)) {
+                handleCorrectAnswer(userPhrase);
+            } else {
+                handleWrongAnswer();
+            }
+            
+            elements.phraseInput.value = '';
+            elements.phraseInput.focus();
+        }
+
+        // Handle correct answer
+        function handleCorrectAnswer(userPhrase) {
+            gameState.comboCount++;
+            gameState.maxCombo = Math.max(gameState.maxCombo, gameState.comboCount);
+            gameState.correctPhrases++;
+            
+            // Calculate score (base score + combo bonus)
+            const baseScore = 10;
+            const comboBonus = Math.min(gameState.comboCount * 2, 50); // Max combo bonus 50 points
+            const timeBonus = Math.floor((gameState.timeRemaining / gameState.timePerRound) * 10);
+            const roundScore = baseScore + comboBonus + timeBonus;
+            
+            gameState.score += roundScore;
+            gameState.currentPhrase = userPhrase;
+            gameState.phraseHistory.push(userPhrase);
+            
+            // Show feedback
+            elements.feedback.textContent = `Correct! Score: ${roundScore} (Combo: +${comboBonus}, Time: +${timeBonus})`;
+            elements.feedback.classList.add('text-green-500');
+            elements.feedback.classList.remove('text-red-500');
+            
+            // Add animation effect
+            elements.currentPhrase.classList.add('success-animation');
+            setTimeout(() => {
+                elements.currentPhrase.classList.remove('success-animation');
+            }, 500);
+            
+            // Go to next round
+            clearInterval(gameState.timer);
+            setTimeout(() => {
+                nextRound();
+            }, 1000);
+        }
+
+        // Handle wrong answer
+        function handleWrongAnswer() {
+            gameState.wrongPhrases++;
+            gameState.comboCount = 0;
+            
+            // Show feedback
+            elements.feedback.textContent = 'Wrong! Please start your phrase with the first letter of the last word of the current phrase.';
+            elements.feedback.classList.add('text-red-500');
+            elements.feedback.classList.remove('text-green-500');
+            
+            // Add shake animation
+            elements.phraseInput.classList.add('error-shake');
+            setTimeout(() => {
+                elements.phraseInput.classList.remove('error-shake');
+            }, 500);
+        }
+
+        // Next round
+        function nextRound() {
+            gameState.currentRound++;
+            elements.feedback.textContent = '';
+            
+            if (gameState.currentRound > gameState.totalRounds) {
+                endGame();
+            } else {
+                // 可以从字典中随机选择一个新的词组，或者让用户继续接龙
+                // 这里我们继续让用户接龙当前词组
+                updateDisplay();
+                startTimer();
+            }
+        }
+
+        // End game
+        function endGame() {
+            clearInterval(gameState.timer);
+            
+            // Calculate accuracy
+            const totalAttempts = gameState.correctPhrases + gameState.wrongPhrases;
+            const accuracy = totalAttempts > 0 ? Math.round((gameState.correctPhrases / totalAttempts) * 100) : 0;
+            
+            // Update modal data
+            elements.finalScore.textContent = gameState.score;
+            elements.accuracyRate.textContent = `${accuracy}%`;
+            
+            // Show game over modal
+            elements.gameOverModal.classList.remove('hidden');
+            
+            // Save score to backend
+            saveScore();
+        }
+
+        // Save score
+        function saveScore() {
+            fetch('/Englishion/game/game/save-score', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    score: gameState.score,
+                    gameType: 'phrase-solitaire',
+                    correctCount: gameState.correctPhrases,
+                    wrongCount: gameState.wrongPhrases,
+                    maxCombo: gameState.maxCombo
+                })
+            }).catch(error => {
+                console.error('Failed to save score:', error);
+            });
+        }
+
+        // Restart game
+        function restartGame() {
+            gameState.score = 0;
+            gameState.currentRound = 1;
+            gameState.correctPhrases = 0;
+            gameState.wrongPhrases = 0;
+            gameState.comboCount = 0;
+            gameState.maxCombo = 0;
+            gameState.phraseHistory = [];
+            gameState.currentPhrase = "Welcome to learning";
+            
+            elements.gameOverModal.classList.add('hidden');
+            updateDisplay();
+            startTimer();
+        }
+
+        // Apply settings
+        function applySettings() {
+            const difficulty = elements.difficultySelect.value;
+            const rounds = parseInt(elements.roundsSelect.value);
+            const soundEnabled = elements.soundToggle.checked;
+            
+            // Update game settings
+            switch (difficulty) {
+                case 'easy':
+                    gameState.timePerRound = 45;
+                    break;
+                case 'medium':
+                    gameState.timePerRound = 30;
+                    break;
+                case 'hard':
+                    gameState.timePerRound = 20;
+                    break;
+            }
+            
+            gameState.totalRounds = rounds;
+            gameState.soundEnabled = soundEnabled;
+            
+            elements.settingsModal.classList.add('hidden');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            elements.submitBtn.addEventListener('click', submitPhrase);
+            elements.phraseInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submitPhrase();
+                }
+            });
+            
+            elements.restartBtn.addEventListener('click', restartGame);
+            elements.closeModalBtn.addEventListener('click', () => {
+                window.location.href = '/Englishion/game/list';
+            });
+            
+            elements.settingsBtn.addEventListener('click', () => {
+                elements.settingsModal.classList.remove('hidden');
+            });
+            
+            elements.closeSettingsBtn.addEventListener('click', () => {
+                elements.settingsModal.classList.add('hidden');
+            });
+            
+            elements.saveSettingsBtn.addEventListener('click', applySettings);
+            
+            // Close modal when clicking outside
+            elements.gameOverModal.addEventListener('click', (e) => {
+                if (e.target === elements.gameOverModal) {
+                    elements.gameOverModal.classList.add('hidden');
+                }
+            });
+            
+            elements.settingsModal.addEventListener('click', (e) => {
+                if (e.target === elements.settingsModal) {
+                    elements.settingsModal.classList.add('hidden');
+                }
+            });
+        }
+
+        // Start game
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phrase Learning - Englishion</title>
+    <link rel="stylesheet" th:href="@{/resources/css/tailwind.min.css}">
+      <link rel="stylesheet" th:href="@{/resources/css/font-awesome.min.css}">
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --accent: #f97316;
+            --dark: #1e293b;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Card Animations */
+        .card-hover {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Button Animations */
+        .btn-primary {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+            transform: translateY(-2px);
+        }
+        
+        /* Navbar Customization */
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: #4facfe;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .nav-item.active .nav-link {
+            color: #4facfe;
+            font-weight: 600;
+        }
+        
+        .nav-item.active .nav-link::after {
+            width: 100%;
+        }
+        
+        /* Phrase Type Badge */
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        /* Category Badge */
+        .category-badge {
+            background: linear-gradient(45deg, #10b981, #34d399);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        /* Source Badge */
+        .source-badge {
+            background: linear-gradient(45deg, #f59e0b, #fbbf24);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        /* Example Styling */
+        .phrase-example {
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.1), transparent);
+            border-left: 4px solid #4f46e5;
+            transition: all 0.3s ease;
+        }
+        
+        .phrase-example:hover {
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.2), transparent);
+        }
+        
+        /* Icon Buttons */
+        .icon-button {
+            background-color: #f3f4f6;
+            color: #374151;
+            transition: all 0.3s ease;
+        }
+        
+        .icon-button:hover {
+            background-color: #4f46e5;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen">
+<!-- 导航栏 -->
+<nav id="navbar" class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-lg shadow-md transition-all duration-300">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+        <a th:href="@{/}" class="flex items-center space-x-2">
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-2 rounded-lg shadow-lg">
+                <i class="fa fa-language text-xl"></i>
+            </div>
+            <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">Englishion</span>
+        </a>
+
+        <div class="hidden md:flex items-center space-x-8">
+            <a th:href="@{/}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Home</a>
+            <a th:href="@{/word/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Word Learning</a>
+            <a th:href="@{/phrase/detail}" class="nav-link font-medium text-blue-500 border-b-2 border-blue-500 pb-1">Phrase Learning</a>
+            <a th:href="@{/sentence/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Sentence Learning</a>
+            <a th:href="@{/article/detail}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">English Articles</a>
+            <a th:href="@{/game/game_list}" class="nav-link font-medium text-dark hover:text-blue-500 transition-colors">Fun Games</a>
+
+            <!-- 用户操作区 -->
+            <div class="flex items-center space-x-4">
+                <div th:if="${session.user == null}">
+                    <a th:href="@{/user/login}" class="px-4 py-2 rounded-lg text-blue-500 border border-blue-500 hover:bg-blue-500/5 transition-all duration-300">登录</a>
+                    <a th:href="@{/user/register}" class="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:shadow-lg transition-all duration-300">注册</a>
+                </div>
+                <div th:if="${session.user != null}" class="relative group">
+                    <button class="px-4 py-2 rounded-lg bg-gray-100/80 backdrop-blur hover:bg-gray-200 transition-all duration-300 flex items-center space-x-2 shadow-sm">
+                        <i class="fa fa-user-circle text-primary"></i>
+                        <span th:text="${session.user.nickname}"></span>
+                        <i class="fa fa-angle-down"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block z-10">
+                        <a th:href="@{/user/center}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                        <i class="fa fa-user mr-2"></i>User Center
+                    </a>
+                    <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                        <i class="fa fa-cog mr-2"></i>Admin Panel
+                    </a>
+                    <a th:href="@{/user/logout}" class="block px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors">
+                        <i class="fa fa-sign-out mr-2"></i>Logout
+                    </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动端菜单按钮 -->
+        <button id="menuBtn" class="md:hidden text-dark">
+            <i class="fa fa-bars text-2xl"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- 移动端导航菜单 -->
+<div id="mobileMenu" class="hidden md:hidden bg-white/95 backdrop-blur-lg shadow-lg absolute w-full z-40">
+    <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+        <a th:href="@{/}" class="py-2 font-medium text-dark hover:text-blue-500">Home</a>
+            <a th:href="@{/word/detail}" class="py-2 font-medium text-dark hover:text-blue-500">Word Learning</a>
+            <a th:href="@{/phrase/detail}" class="py-2 font-medium text-blue-500">Phrase Learning</a>
+            <a th:href="@{/sentence/detail}" class="py-2 font-medium text-dark hover:text-blue-500">Sentence Learning</a>
+            <a th:href="@{/article/detail}" class="py-2 font-medium text-dark hover:text-blue-500">English Articles</a>
+            <a th:href="@{/game/game_list}" class="py-2 font-medium text-dark hover:text-blue-500">Fun Games</a>
+        <!-- 用户操作区 - 移动端 -->
+        <div th:if="${session.user == null}" class="flex flex-col space-y-2 pt-2 border-t border-gray-100">
+            <a th:href="@{/user/login}" class="py-2 px-4 rounded-lg text-center text-blue-500 border border-blue-500 transition-all duration-300">登录</a>
+            <a th:href="@{/user/register}" class="py-2 px-4 rounded-lg text-center bg-gradient-to-r from-blue-500 to-purple-600 text-white transition-all duration-300">注册</a>
+        </div>
+        <div th:if="${session.user != null}" class="pt-2 border-t border-gray-100">
+            <div class="bg-gray-100 p-3 rounded-lg mb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-primary/20 p-2 rounded-full">
+                        <i class="fa fa-user-circle text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium" th:text="${session.user.nickname}"></div>
+                        <div class="text-xs text-gray-500" th:text="${session.user.username}"></div>
+                    </div>
+                </div>
+            </div>
+            <a th:href="@{/user/center}" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+                <i class="fa fa-user mr-2"></i>User Center
+            </a>
+            <a th:href="@{/user/logout}" class="block py-2 px-4 text-red-600 hover:bg-gray-100 rounded-lg">
+                <i class="fa fa-sign-out mr-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 主内容区 -->
+<section class="pt-28 pb-16">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4 text-white drop-shadow-lg">Phrase Learning</h1>
+            <p class="text-white/90 max-w-2xl mx-auto">Master common English phrases and fixed collocations to improve your language expression</p>
+        </div>
+
+        <!-- 搜索和筛选 -->
+        <div class="bg-white/90 backdrop-blur-lg rounded-xl shadow-lg p-6 mb-10 transform hover:shadow-xl transition-all duration-300">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <div class="relative">
+                        <input type="text" id="phraseSearch" placeholder="Search phrases..."
+                               class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300">
+                        <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <select id="phraseCategory" class="px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300">
+                        <option value="">All Categories</option>
+                        <option value="daily">Daily Phrases</option>
+                        <option value="business">Business Phrases</option>
+                        <option value="travel">Travel Phrases</option>
+                    </select>
+                    <select id="phraseScenario" class="px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300">
+                        <option value="all">All Scenarios</option>
+                        <option value="daily">Daily Conversations</option>
+                        <option value="business">Business Settings</option>
+                        <option value="travel">Travel Scenarios</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 词组列表 -->
+        <div class="space-y-6">
+            <!-- 词组项 - 从数据库加载 -->
+            <div class="bg-white/90 backdrop-blur-lg rounded-xl shadow-lg overflow-hidden card-hover" th:each="phrase : ${phraseList}">
+                <div class="p-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600" th:text="${phrase.phrase}"></h3>
+                            <p class="text-lg text-gray-700" th:text="${phrase.meaning}"></p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="category-badge" th:text="${phrase.category}"></span>
+                            <button class="w-10 h-10 rounded-full icon-button flex items-center justify-center transition-all duration-300">
+                                <i class="fa fa-volume-up"></i>
+                            </button>
+                            <button class="w-10 h-10 rounded-full icon-button flex items-center justify-center transition-all duration-300">
+                                <i class="fa fa-heart-o"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-2 text-gray-800">Definition:</h4>
+                        <p class="text-gray-600" th:text="${phrase.meaning}"></p>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-3 text-gray-800">Examples:</h4>
+                        <div class="phrase-example pl-4 py-3 mb-3 rounded-r-lg">
+                            <p class="text-gray-800 italic" th:text="${phrase.example}"></p>
+                        </div>
+
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="mt-12 flex justify-center">
+            <nav class="flex items-center gap-2">
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50" disabled>
+                    <i class="fa fa-angle-left"></i>
+                </button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-secondary text-white">1</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">2</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">3</button>
+                <span>...</span>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">8</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50">
+                    <i class="fa fa-angle-right"></i>
+                </button>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<!-- 底部 -->
+<footer class="bg-dark text-white py-12">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center space-x-2 mb-6">
+                    <div class="bg-primary text-white p-2 rounded-lg">
+                        <i class="fa fa-language text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold">Englishion</span>
+                </div>
+                <p class="text-gray-400 mb-6">Making English learning simple and fun</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-facebook"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-bold mb-6">Quick Links</h3>
+                <ul class="space-y-3">
+                    <li><a th:href="@{/}" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
+                    <li><a th:href="@{/word/detail}" class="text-gray-400 hover:text-white transition-colors">Word Learning</a></li>
+                    <li><a th:href="@{/phrase/detail}" class="text-gray-400 hover:text-white transition-colors">Phrase Learning</a></li>
+                    <li><a th:href="@{/sentence/detail}" class="text-gray-400 hover:text-white transition-colors">Sentence Learning</a></li>
+                    <li><a th:href="@{/article/detail}" class="text-gray-400 hover:text-white transition-colors">English Articles</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-bold mb-6">Help & Support</h3>
+                <ul class="space-y-3">
+                    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">FAQ</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Learning Guide</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-bold mb-6">Subscribe to Updates</h3>
+                <p class="text-gray-400 mb-4">Get the latest English learning resources and tips</p>
+                <div class="flex">
+                    <input type="email" placeholder="Your email address" class="px-4 py-2 rounded-l-lg w-full focus:outline-none text-dark">
+                    <button class="bg-primary hover:bg-primary/90 transition-colors px-4 py-2 rounded-r-lg">
+                        <i class="fa fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-800 mt-10 pt-6 text-center text-gray-500">
+            <p>&copy; 2025 Englishion English Learning Platform. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mobile menu toggle
+    document.getElementById('menuBtn').addEventListener('click', function() {
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // Search function
+    document.getElementById('phraseSearch').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        // Here you can add AJAX request to search phrases from backend
+        console.log('Searching phrases:', searchTerm);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.englishionism.dao.ArticleDao">
+
+    <resultMap id="ArticleResultMap" type="com.englishionism.entity.Article">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="summary" property="summary"/>
+        <result column="category" property="category"/>
+        <result column="user_id" property="userId"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="level" property="level"/>
+        <result column="imageUrl" property="imageUrl"/>
+        <result column="readingTime" property="readingTime"/>
+        <result column="publishDate" property="publishDate"/>
+        <result column="saveCount" property="saveCount"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Long" resultMap="ArticleResultMap">
+        SELECT * FROM article WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.englishionism.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article (title, content, summary, category, user_id, view_count, status, create_time, update_time)
+        VALUES (#{title}, #{content}, #{summary}, #{category}, #{userId}, #{viewCount}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.englishionism.entity.Article">
+        UPDATE article
+        SET title = #{title},
+            content = #{content},
+            summary = #{summary},
+            category = #{category},
+            user_id = #{userId},
+            view_count = #{viewCount},
+            status = #{status},
+            create_time = #{createTime},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM article WHERE id = #{id}
+    </delete>
+
+    <select id="findByPage" resultMap="ArticleResultMap">
+        SELECT * FROM article LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByCategory" parameterType="String" resultMap="ArticleResultMap">
+        SELECT * FROM article WHERE category = #{category}
+    </select>
+
+    <select id="findByUserId" parameterType="Integer" resultMap="ArticleResultMap">
+        SELECT * FROM article WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByStatus" parameterType="String" resultMap="ArticleResultMap">
+        SELECT * FROM article WHERE status = #{status}
+    </select>
+
+    <select id="search" parameterType="String" resultMap="ArticleResultMap">
+        SELECT * FROM article WHERE title LIKE CONCAT('%', #{keyword}, '%') OR content LIKE CONCAT('%', #{keyword}, '%') OR summary LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM article
+    </select>
+
+    <update id="updateViewCount">
+        UPDATE article SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <select id="findHotArticles" parameterType="int" resultMap="ArticleResultMap">
+        SELECT * FROM article ORDER BY view_count DESC LIMIT #{limit}
+    </select>
+    
+    <select id="findAll" resultMap="ArticleResultMap">
+        SELECT 
+            id, 
+            title, 
+            content, 
+            summary, 
+            category, 
+            user_id,
+            view_count,
+            status,
+            create_time,
+            COALESCE(level, 1) as level,
+            'https://via.placeholder.com/600x400?text=English+Article' as imageUrl,
+            5 as readingTime,
+            create_time as publishDate,
+            0 as saveCount,
+            create_time as updateTime
+        FROM article
+        WHERE status = 'APPROVED'
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Englishion - 英语学习平台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .jumbotron {
+            background-color: #f8f9fa;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+        .card {
+            margin-bottom: 2rem;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #007bff;
+        }
+        /* 圆矩形按钮样式 */
+        .nav-link {
+            border-radius: 20px;
+            margin: 0 5px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            background-color: #e9ecef;
+            color: #007bff;
+        }
+        .nav-link.active {
+            background-color: #007bff;
+            color: white !important;
+        }
+        /* 用户下拉菜单样式 */
+        .dropdown-toggle {
+            border-radius: 20px;
+            padding: 8px 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">Englishion</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" th:href="@{/}">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/word/list}">单词学习</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/phrase/list}">词组学习</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/sentence/list}">语句学习</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/article/list}">英语文章</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/game/list}">趣味游戏</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/user/login}">登录</a>
+                    </li>
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/user/register}">注册</a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${session.user != null}">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-user-circle mr-2"></i><span th:text="${session.user.nickname}"></span>
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" th:href="@{/user/center}">个人中心</a>
+                            <a class="dropdown-item" th:href="@{/user/profile}">查看资料</a>
+                            <a class="dropdown-item" th:href="@{/user/edit}">编辑资料</a>
+                            <a class="dropdown-item" th:href="@{/admin/index}" th:if="${session.user.role == 'ADMIN'}">管理后台</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" th:href="@{/user/logout}">退出登录</a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 头部区域 -->
+    <div class="jumbotron">
+        <div class="container">
+            <h1 class="display-4">
+                <span th:if="${session.user != null}">欢迎回来，<span th:text="${session.user.nickname}"></span>！</span>
+                <span th:if="${session.user == null}">Englishion - 轻松学英语</span>
+            </h1>
+            <p class="lead">通过单词、词组、语句学习和趣味游戏，让英语学习变得简单又有趣</p>
+            <hr class="my-4">
+            <div th:if="${session.user == null}">
+                <p>注册账号，开始您的英语学习之旅</p>
+                <a class="btn btn-primary btn-lg" th:href="@{/user/register}" role="button">立即注册</a>
+            </div>
+            <div th:if="${session.user != null}">
+                <p>继续您的英语学习之旅，提升您的英语水平</p>
+                <div class="btn-group">
+                    <a class="btn btn-primary btn-lg" th:href="@{/user/center}" role="button">我的学习</a>
+                    <a class="btn btn-outline-primary btn-lg ml-2" th:href="@{/word/list}" role="button">继续学习</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 功能介绍 -->
+    <div class="container">
+        <h2 class="text-center mb-5">我们的特色功能</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">📚</div>
+                        <h5 class="card-title">词汇学习</h5>
+                        <p class="card-text">丰富的单词和词组库，支持分类和难度筛选</p>
+                        <a th:href="@{/word/list}" class="btn btn-outline-primary">开始学习</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">📝</div>
+                        <h5 class="card-title">实战演练</h5>
+                        <p class="card-text">海量例句和文章，提高您的阅读理解能力</p>
+                        <a th:href="@{/article/list}" class="btn btn-outline-primary">阅读文章</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">🎮</div>
+                        <h5 class="card-title">趣味游戏</h5>
+                        <p class="card-text">通过游戏方式巩固知识，让学习不再枯燥</p>
+                        <a th:href="@{/game/list}" class="btn btn-outline-primary">开始游戏</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-light mt-5 py-5">
+        <div class="container text-center">
+            <p>© 2025 Englishion 英语学习平台</p>
+        </div>
+    </footer>
+</body>
+</html>

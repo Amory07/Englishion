@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.englishionism.dao.SentenceDao">
+
+    <resultMap id="SentenceResultMap" type="com.englishionism.entity.Sentence">
+        <id column="id" property="id"/>
+        <result column="sentence" property="sentence"/>
+        <result column="translation" property="translation"/>
+        <result column="explanation" property="explanation"/>
+        <result column="category" property="category"/>
+        <result column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Long" resultMap="SentenceResultMap">
+        SELECT * FROM sentence WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.englishionism.entity.Sentence" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sentence (sentence, translation, explanation, category, user_id, status, create_time)
+        VALUES (#{sentence}, #{translation}, #{explanation}, #{category}, #{userId}, #{status}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.englishionism.entity.Sentence">
+        UPDATE sentence
+        SET sentence = #{sentence},
+            translation = #{translation},
+            explanation = #{explanation},
+            category = #{category},
+            user_id = #{userId},
+            status = #{status},
+            create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM sentence WHERE id = #{id}
+    </delete>
+
+    <select id="findByPage" resultMap="SentenceResultMap">
+        SELECT * FROM sentence LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByCategory" parameterType="String" resultMap="SentenceResultMap">
+        SELECT * FROM sentence WHERE category = #{category}
+    </select>
+
+    <select id="findByUserId" parameterType="Integer" resultMap="SentenceResultMap">
+        SELECT * FROM sentence WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByStatus" parameterType="String" resultMap="SentenceResultMap">
+        SELECT * FROM sentence WHERE status = #{status}
+    </select>
+
+    <select id="search" parameterType="String" resultMap="SentenceResultMap">
+        SELECT * FROM sentence WHERE sentence LIKE CONCAT('%', #{keyword}, '%') OR translation LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM sentence
+    </select>
+    
+    <select id="findAll" resultMap="SentenceResultMap">
+        SELECT * FROM sentence WHERE status = 'APPROVED' ORDER BY create_time DESC
+    </select>
+
+</mapper>

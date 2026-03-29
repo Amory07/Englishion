@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Englishion - Modern English Learning Platform</title>
+    <!-- 使用 Thymeleaf 的 @{...} 语法替代硬编码路径 -->
+    <link rel="stylesheet" th:href="@{/resources/css/tailwind.min.css}">
+    <link rel="stylesheet" th:href="@{/resources/css/font-awesome.min.css}">
+    <!-- 使用本地jQuery而不是CDN，避免加载失败问题 -->
+    <script th:src="@{/resources/js/jquery.slim.min.js}"></script>
+    
+    <!-- 自定义样式 -->
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --accent: #f97316;
+            --dark: #1e293b;
+        }
+        
+        .primary {
+            color: var(--primary);
+        }
+        
+        .secondary {
+            color: var(--secondary);
+        }
+        
+        .accent {
+            color: var(--accent);
+        }
+        
+        .dark {
+            color: var(--dark);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        /* 滚动行为优化 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 移除默认的outline，使用自定义focus样式 */
+        *:focus {
+            outline: none;
+        }
+        
+        *:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        /* 导航栏滚动效果 */
+        #navbar.scrolled {
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+    
+    <!-- 浮动导航栏 -->
+    <nav id="navbar" class="fixed w-full top-0 z-50 transition-all duration-300 bg-white/90 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Logo -->
+            <a th:href="@{/home/index}" class="flex items-center space-x-2">
+                <div class="bg-primary text-white p-2 rounded-lg">
+                    <i class="fa fa-language text-xl"></i>
+                </div>
+                <span class="text-xl font-bold text-primary">Englishion</span>
+            </a>
+
+    <!-- Desktop Navigation -->
+    <div class="hidden md:flex items-center space-x-6">
+        <a th:href="@{/home/index}" class="font-medium text-primary hover:text-primary/80 transition-colors">Home</a>
+        <a th:href="@{/word/detail}" class="font-medium text-dark hover:text-primary transition-colors">Word Learning</a>
+        <a th:href="@{/phrase}" class="font-medium text-dark hover:text-primary transition-colors">Phrase Learning</a>
+        <a th:href="@{/sentence}" class="font-medium text-dark hover:text-primary transition-colors">Sentence Learning</a>
+        <a th:href="@{/game/game_list}" class="font-medium text-dark hover:text-primary transition-colors">Fun Games</a>
+
+        <!-- 用户操作 - 浮动导航 -->
+        <div class="ml-auto">
+            <div th:if="${session.user == null}">
+                <a th:href="@{/user/login}" class="px-4 py-2 rounded-lg text-primary border border-primary hover:bg-primary/5 transition-colors">Login</a>
+                <a th:href="@{/user/register}" class="ml-2 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg">Register</a>
+            </div>
+            <div th:if="${session.user != null}" class="relative inline-block">
+                <button id="userMenuBtn" class="px-4 py-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors flex items-center space-x-2 focus:outline-none">
+                    <i class="fa fa-user-circle text-primary"></i>
+                    <span th:text="${session.user.nickname}" class="hidden sm:inline"></span>
+                    <i class="fa fa-angle-down"></i>
+                </button>
+                <!-- 浮动下拉菜单 -->
+                <div id="userDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-2 hidden z-50 transition-all duration-300 animate-fadeIn">
+                    <a th:href="@{/user/center}" class="block px-4 py-3 hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-user mr-2"></i>User Center
+                    </a>
+                    <a th:href="@{/user/profile}" class="block px-4 py-3 hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-id-card mr-2"></i>Profile
+                    </a>
+                    <!-- Admin Panel Link -->
+                    <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="block px-4 py-3 hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-cog mr-2"></i>Admin Panel
+                    </a>
+                    <div class="border-t border-gray-100 my-1"></div>
+                    <a th:href="@{/user/logout}" class="block px-4 py-3 text-red-600 hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-sign-out mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 移动端菜单按钮 -->
+    <button id="menuBtn" class="md:hidden text-dark focus:outline-none">
+        <i class="fa fa-bars text-2xl"></i>
+    </button>
+    </div>
+</nav>
+
+<!-- Mobile Navigation Menu -->
+<div id="mobileMenu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+    <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+        <a th:href="@{/}" class="py-2 font-medium text-primary">Home</a>
+        <a th:href="@{/word/detail}" class="py-2 font-medium text-dark hover:text-primary transition-colors">Word Learning</a>
+        <a th:href="@{/phrase}" class="py-2 font-medium text-dark hover:text-primary transition-colors">Phrase Learning</a>
+        <a th:href="@{/sentence}" class="py-2 font-medium text-dark hover:text-primary transition-colors">Sentence Learning</a>
+        <a th:href="@{/article/detail}" class="py-2 font-medium text-dark hover:text-primary transition-colors">English Articles</a>
+        <a th:href="@{/game/game_list}" class="py-2 font-medium text-dark hover:text-primary transition-colors">Fun Games</a>
+        <div th:if="${session.user == null}" class="flex flex-col space-y-2 pt-2 border-t border-gray-100">
+            <a th:href="@{/user/login}" class="py-2 px-4 rounded-lg text-center text-primary border border-primary hover:bg-primary/5 transition-colors">Login</a>
+            <a th:href="@{/user/register}" class="py-2 px-4 rounded-lg text-center bg-primary text-white hover:bg-primary/90 transition-colors shadow-sm">Register</a>
+        </div>
+        <div th:if="${session.user != null}" class="pt-2 border-t border-gray-100">
+            <div class="bg-gray-100 p-3 rounded-lg mb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-primary/20 p-2 rounded-full">
+                        <i class="fa fa-user-circle text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium" th:text="${session.user.nickname}"></div>
+                        <div class="text-xs text-gray-500" th:text="${session.user.username}"></div>
+                    </div>
+                </div>
+            </div>
+            <a th:href="@{/user/center}" class="block py-2 px-4 hover:bg-gray-100 rounded-lg transition-colors">
+                <i class="fa fa-user mr-2"></i>User Center
+            </a>
+            <a th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/index}" class="block py-2 px-4 hover:bg-gray-100 rounded-lg transition-colors">
+                <i class="fa fa-cog mr-2"></i>Admin Panel
+            </a>
+            <a th:href="@{/user/logout}" class="block py-2 px-4 text-red-600 hover:bg-gray-100 rounded-lg transition-colors">
+                <i class="fa fa-sign-out mr-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 英雄区域 -->
+<section class="pt-28 pb-20 md:pt-40 md:pb-32 bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-dark mb-4 animate-fade-in">
+                    Learn English Easily<br>
+                    <span class="text-primary">Enhance Your Language Skills</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 mb-8 animate-fade-in" style="animation-delay: 0.2s">
+                    Make English learning simple and fun through words, phrases, sentences and interactive games
+                </p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 animate-fade-in" style="animation-delay: 0.4s">
+                    <a th:href="@{/word}" class="px-6 py-3 rounded-lg bg-primary text-white text-center font-medium hover:bg-primary/90 transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-300">
+                        Start Learning Now
+                    </a>
+                    <a href="#features" class="px-6 py-3 rounded-lg border border-primary text-primary text-center font-medium hover:bg-primary/5 transition-colors">
+                        Learn More <i class="fa fa-arrow-down ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 学习统计展示 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 animate-fade-in" style="animation-delay: 0.6s">
+                    <div class="flex flex-col items-center p-4 bg-white/80 rounded-xl backdrop-blur-sm">
+                        <span class="text-4xl font-bold text-primary">10K+</span>
+                        <span class="text-gray-600 mt-1">Words</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 bg-white/80 rounded-xl backdrop-blur-sm">
+                        <span class="text-4xl font-bold text-secondary">5K+</span>
+                        <span class="text-gray-600 mt-1">Phrases</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 bg-white/80 rounded-xl backdrop-blur-sm">
+                        <span class="text-4xl font-bold text-accent">1K+</span>
+                        <span class="text-gray-600 mt-1">Articles</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 bg-white/80 rounded-xl backdrop-blur-sm">
+                        <span class="text-4xl font-bold text-indigo-600">50+</span>
+                        <span class="text-gray-600 mt-1">Games</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 图片区域 -->
+            <div class="md:w-1/2 flex justify-center animate-fade-in" style="animation-delay: 0.8s">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/180/600/600" alt="英语学习" class="rounded-xl shadow-2xl max-w-full h-auto transform -rotate-3 hover:rotate-0 transition-transform duration-500" loading="lazy">
+                    <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-lg">
+                <div class="flex items-center space-x-2 text-accent">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-half-o"></i>
+                    <span class="font-medium ml-1">4.8/5</span>
+                </div>
+            </div>
+            <div class="absolute -top-6 -right-6 bg-white p-4 rounded-xl shadow-lg">
+                <p class="text-sm text-gray-600">Over <span class="font-bold text-primary">25,000+</span> people are learning</p>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Features -->
+<section id="features" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <h2 class="text-3xl font-bold mb-4">Why Choose Us</h2>
+            <p class="text-gray-600">Rapidly improve your English through scientific learning methods and interactive experiences</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Core Feature Cards -->
+            <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-gray-100">
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4 text-primary">
+                    <i class="fa fa-book text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">Rich Learning Content</h3>
+                <p class="text-gray-600 text-sm">10,000+ English words, 5,000+ common phrases and 1,000+ selected articles covering various scenarios.</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-gray-100">
+                <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4 text-secondary">
+                    <i class="fa fa-gamepad text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">Interactive Games</h3>
+                <p class="text-gray-600 text-sm">50+ interactive learning games to reinforce knowledge and improve learning efficiency.</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-5 shadow-md card-hover border border-gray-100">
+                <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4 text-accent">
+                    <i class="fa fa-line-chart text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">Personalized Learning</h3>
+                <p class="text-gray-600 text-sm">Smart tracking of learning progress with personalized learning plans and recommendations.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Featured Content -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-3xl font-bold mb-4">Featured Content</h2>
+                <p class="text-gray-600">High-quality learning resources recommended for you</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 精选内容卡片 1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                    <div class="relative h-40">
+                        <img src="https://picsum.photos/id/20/600/400" alt="英语单词" class="w-full h-full object-cover" loading="lazy">
+                        <div class="absolute top-3 left-3 bg-primary/90 text-white px-3 py-1 rounded-full text-sm">Popular</div>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-bold mb-2">Business English Words</h3>
+                    <p class="text-gray-600 mb-3 text-sm">Master commonly used English vocabulary in business scenarios to enhance workplace competitiveness.</p>
+                    <a th:href="@{/word}" class="text-primary font-medium hover:underline">View Details</a>
+                </div>
+                </div>
+                
+                <!-- 精选内容卡片 2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                    <div class="relative h-40">
+                        <img src="https://picsum.photos/id/26/600/400" alt="英语文章" class="w-full h-full object-cover" loading="lazy">
+                        <div class="absolute top-3 left-3 bg-secondary/90 text-white px-3 py-1 rounded-full text-sm">Recommended</div>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-bold mb-2">Daily Conversations</h3>
+                    <p class="text-gray-600 mb-3 text-sm">Learn practical conversations for daily life and easily handle various social situations.</p>
+                    <a th:href="@{/sentence}" class="text-primary font-medium hover:underline">View Details</a>
+                </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a th:href="@{/article}" class="inline-flex items-center px-6 py-3 rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg transform hover:-translate-y-1 duration-300">
+                    View More Content <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Testimonials -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-3xl font-bold mb-4">User Testimonials</h2>
+                <p class="text-gray-600">See what other learners are saying</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 评价卡片 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <div class="flex text-accent mb-3">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                    </div>
+                    <p class="text-gray-600 mb-4 text-sm">"This platform has truly changed the way I learn English! Memorizing words has become much easier through gamified learning."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/id/64/100/100" alt="User Avatar" class="w-10 h-10 rounded-full object-cover mr-3" loading="lazy">
+                        <div>
+                            <h4 class="font-bold text-sm">Li Ming</h4>
+                            <p class="text-xs text-gray-500">Learning for 3 months</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 评价卡片 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <div class="flex text-accent mb-3">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star-half-o"></i>
+                    </div>
+                    <p class="text-gray-600 mb-4 text-sm">"As a professional, the business English courses on this platform are very practical and have helped me use English more confidently in my work."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/id/65/100/100" alt="User Avatar" class="w-10 h-10 rounded-full object-cover mr-3" loading="lazy">
+                        <div>
+                            <h4 class="font-bold text-sm">Wang Fang</h4>
+                            <p class="text-xs text-gray-500">Learning for 6 months</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-16 bg-gradient-to-br from-primary to-indigo-600 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">Ready to Improve Your English?</h2>
+            <p class="opacity-90 mb-8 max-w-2xl mx-auto">Join us now and start your English learning journey</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a th:href="@{/user/register}" class="px-6 py-3 bg-white text-primary font-medium rounded-lg hover:bg-gray-100 transition-colors shadow-md">
+                    Register Now
+                </a>
+                <a href="#features" class="px-6 py-3 bg-transparent border-2 border-white text-white font-medium rounded-lg hover:bg-white/10 transition-colors">
+                    Learn More
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="bg-primary text-white p-2 rounded-lg">
+                            <i class="fa fa-language"></i>
+                        </div>
+                        <span class="text-xl font-bold">Englishion</span>
+                    </div>
+                    <p class="text-gray-400 mb-4 text-sm">Making English learning simple and fun, helping you improve quickly.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Quick Links</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a th:href="@{/home/index}" class="text-gray-400 hover:text-white transition-colors text-sm">Home</a>
+                        <a th:href="@{/word/detail}" class="text-gray-400 hover:text-white transition-colors text-sm">Word Learning</a>
+                        <a th:href="@{/phrase}" class="text-gray-400 hover:text-white transition-colors text-sm">Phrase Learning</a>
+                        <a th:href="@{/sentence}" class="text-gray-400 hover:text-white transition-colors text-sm">Sentence Learning</a>
+                        <a th:href="@{/article}" class="text-gray-400 hover:text-white transition-colors text-sm">English Articles</a>
+                        <a th:href="@{/game/game_list}" class="text-gray-400 hover:text-white transition-colors text-sm">Fun Games</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-gray-500 text-sm">
+                &copy; 2025 Englishion. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-transparent');
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-md');
+                navbar.classList.add('bg-transparent');
+            }
+        });
+        
+        // 移动端菜单切换
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (!mobileMenu.classList.contains('hidden')) {
+                menuBtn.innerHTML = '<i class="fa fa-times text-2xl"></i>';
+            } else {
+                menuBtn.innerHTML = '<i class="fa fa-bars text-2xl"></i>';
+            }
+        });
+        
+        // 用户下拉菜单控制
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        
+        if (userMenuBtn && userDropdown) {
+            // 点击按钮切换下拉菜单
+            userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); // 阻止冒泡
+                userDropdown.classList.toggle('hidden');
+            });
+            
+            // 点击页面其他地方关闭下拉菜单
+            document.addEventListener('click', function() {
+                userDropdown.classList.add('hidden');
+            });
+            
+            // 防止点击下拉菜单内容时关闭菜单
+            userDropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+            
+            // 鼠标悬停时显示下拉菜单（增强用户体验）
+            userMenuBtn.addEventListener('mouseenter', function() {
+                userDropdown.classList.remove('hidden');
+            });
+            
+            // 鼠标离开按钮和下拉菜单时关闭菜单
+            const userMenuContainer = userMenuBtn.parentElement;
+            userMenuContainer.addEventListener('mouseleave', function() {
+                // 添加小延迟以允许用户将鼠标移动到下拉菜单上
+                setTimeout(() => {
+                    // 检查鼠标是否不在下拉菜单上
+                    if (!userDropdown.matches(':hover') && !userMenuBtn.matches(':hover')) {
+                        userDropdown.classList.add('hidden');
+                    }
+                }, 300);
+            });
+        }
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 关闭移动端菜单
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                        menuBtn.innerHTML = '<i class="fa fa-bars text-2xl"></i>';
+                    }
+                }
+            });
+        });
+        
+        // 图表初始化代码，添加元素存在性检查以避免JavaScript错误
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                // 学习时间统计图表
+                if (typeof Chart !== 'undefined') {
+                    const learningTimeChartElement = document.getElementById('learningTimeChart');
+                    if (learningTimeChartElement && learningTimeChartElement.getContext) {
+                        const learningTimeCtx = learningTimeChartElement.getContext('2d');
+                        if (learningTimeCtx) {
+                            const learningTimeChart = new Chart(learningTimeCtx, {
+                                type: 'bar',
+                                data: {
+                                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                                    datasets: [{
+                                        label: 'Average Learning Time (minutes)',
+                                        data: [35, 42, 38, 45, 50, 65, 70],
+                                        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                                        borderColor: 'rgba(59, 130, 246, 1)',
+                                        borderWidth: 1
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            grid: {
+                                                drawBorder: false,
+                                                color: 'rgba(0, 0, 0, 0.05)'
+                                            }
+                                        },
+                                        x: {
+                                            grid: {
+                                                display: false
+                                            }
+                                        }
+                                    },
+                                    plugins: {
+                                        legend: {
+                                            display: false
+                                        },
+                                        tooltip: {
+                                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                            padding: 12,
+                                            titleFont: {
+                                                size: 14
+                                            },
+                                            bodyFont: {
+                                                size: 13
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+                    
+                    // 学习进度统计图表
+                    const progressChartElement = document.getElementById('progressChart');
+                    if (progressChartElement && progressChartElement.getContext) {
+                        const progressCtx = progressChartElement.getContext('2d');
+                        if (progressCtx) {
+                            const progressChart = new Chart(progressCtx, {
+                                type: 'doughnut',
+                                data: {
+                                    labels: ['Beginner', 'Intermediate', 'Advanced', 'Expert'],
+                                    datasets: [{
+                                        data: [35, 40, 20, 5],
+                                        backgroundColor: [
+                                            'rgba(16, 185, 129, 0.8)',
+                                            'rgba(59, 130, 246, 0.8)',
+                                            'rgba(249, 115, 22, 0.8)',
+                                            'rgba(139, 92, 246, 0.8)'
+                                        ],
+                                        borderColor: [
+                                            'rgba(16, 185, 129, 1)',
+                                            'rgba(59, 130, 246, 1)',
+                                            'rgba(249, 115, 22, 1)',
+                                            'rgba(139, 92, 246, 1)'
+                                        ],
+                                        borderWidth: 1
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: {
+                                            position: 'bottom'
+                                        },
+                                        tooltip: {
+                                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                            padding: 12
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Chart initialization error:', error);
+            }
+        });
+        
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始化滚动时导航栏样式
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-transparent');
+            }
+            
+            // 添加页面元素的渐入动画
+            const fadeElements = document.querySelectorAll('.animate-on-load');
+            fadeElements.forEach((element, index) => {
+                setTimeout(() => {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, 100 * index);
+            });
+        });
+    </script>
+</body>
+</html>

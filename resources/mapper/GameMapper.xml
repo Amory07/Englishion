@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.englishionism.dao.GameDao">
+
+    <resultMap id="GameResultMap" type="com.englishionism.entity.Game">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="type" property="type"/>
+        <result column="level" property="level"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="findById" parameterType="Long" resultMap="GameResultMap">
+        SELECT * FROM game WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.englishionism.entity.Game" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO game (name, description, type, level, status, create_time, update_time)
+        VALUES (#{name}, #{description}, #{type}, #{level}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.englishionism.entity.Game">
+        UPDATE game
+        SET name = #{name},
+            description = #{description},
+            type = #{type},
+            level = #{level},
+            status = #{status},
+            create_time = #{createTime},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM game WHERE id = #{id}
+    </delete>
+
+    <select id="findByPage" resultMap="GameResultMap">
+        SELECT * FROM game LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByType" parameterType="String" resultMap="GameResultMap">
+        SELECT * FROM game WHERE type = #{type}
+    </select>
+
+    <select id="findByLevel" parameterType="Integer" resultMap="GameResultMap">
+        SELECT * FROM game WHERE level = #{level}
+    </select>
+
+    <select id="findByStatus" parameterType="String" resultMap="GameResultMap">
+        SELECT * FROM game WHERE status = #{status}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM game
+    </select>
+
+</mapper>

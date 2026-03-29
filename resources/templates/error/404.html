@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found - Englishion</title>
+    <link rel="stylesheet" th:href="@{/resources/css/tailwind.min.css}">
+    <link rel="stylesheet" th:href="@{/resources/css/font-awesome.min.css}">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <a th:href="@{/}" class="flex items-center space-x-2">
+                <div class="bg-blue-500 text-white p-1 rounded">
+                    <i class="fa fa-language"></i>
+                </div>
+                <span class="font-bold text-lg">Englishion</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- 错误内容 -->
+    <div class="flex-grow flex flex-col items-center justify-center px-4 py-16">
+        <div class="text-center">
+            <div class="text-9xl font-bold text-blue-500 mb-6">404</div>
+            <h1 class="text-2xl md:text-3xl font-bold mb-4">Page Not Found</h1>
+            <p class="text-gray-600 mb-8 max-w-md mx-auto">The requested page could not be found. It might have been removed or the URL is incorrect.</p>
+            <a th:href="@{/}" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition-colors">
+                Return to Home
+            </a>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 Englishion English Learning Platform. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

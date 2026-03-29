@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en-US" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phrase Management - Englishion Admin Console</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+        
+        /* 头部样式 */
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .header .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .header .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 主容器 */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 240px;
+            background-color: #34495e;
+            color: white;
+            padding: 1rem 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            padding: 0.5rem 0;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover {
+            background-color: #3498db;
+            padding-left: 1.75rem;
+        }
+        
+        .sidebar-menu a.active {
+            background-color: #3498db;
+            border-left: 4px solid #2980b9;
+        }
+        
+        /* 主内容区 */
+        .content {
+            flex: 1;
+            padding: 2rem;
+        }
+        
+        /* 页面标题 */
+        .page-title {
+            margin-bottom: 1.5rem;
+        }
+        
+        .page-title h2 {
+            color: #2c3e50;
+            font-size: 1.75rem;
+        }
+        
+        /* 操作按钮区域 */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* 搜索和筛选区域 */
+        .search-filter {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .search-input {
+            width: 300px;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 1rem;
+        }
+        
+        .category-filter {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 1rem;
+        }
+        
+        /* 词组表格 */
+        .phrase-table {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* 词组操作按钮 */
+        .phrase-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-edit {
+            background-color: #3498db;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .page-btn.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 0.5rem 0;
+            }
+            
+            .search-input {
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <h1>Englishion Admin Console</h1>
+        <div class="user-info">
+            <span>Welcome, [[${currentUser.nickname}]]</span>
+            <a href="/Englishion/admin/logout"><button class="logout-btn">Logout</button></a>
+        </div>
+    </header>
+    
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/Englishion/admin/index">Console Home</a></li>
+                <li><a href="/Englishion/admin/user">User Management</a></li>
+                <li><a href="/Englishion/admin/word">Word Management</a></li>
+                <li><a href="/Englishion/admin/phrase" class="active">Phrase Management</a></li>
+                <li><a href="/Englishion/admin/sentence">Sentence Management</a></li>
+                <li><a href="/Englishion/admin/article">Article Management</a></li>
+                <li><a href="/Englishion/admin/game">Game Management</a></li>
+                <li><a href="/Englishion/admin/settings">System Settings</a></li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="content">
+            <div class="page-title">
+                <h2>Phrase Management</h2>
+            </div>
+            
+            <!-- 操作按钮区域 -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" data-toggle="modal" data-target="#addPhraseModal">Add Phrase</button>
+                <button class="btn btn-secondary" id="batchImportBtn">Batch Import</button>
+                <button class="btn btn-secondary" id="batchExportBtn">Batch Export</button>
+                <button class="btn btn-secondary" id="refreshBtn">Refresh List</button>
+                <button class="btn btn-danger" id="batchDeleteBtn" disabled>Batch Delete</button>
+            </div>
+            
+            <!-- 搜索和筛选区域 -->
+            <div class="search-filter">
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索词组...">
+                <select class="category-filter" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="日常">Daily Life</option>
+                    <option value="商务">Business English</option>
+                    <option value="学术">Academic English</option>
+                </select>
+                <select class="category-filter" id="frequencyFilter" style="width: 120px;">
+                    <option value="">All Frequencies</option>
+                    <option value="高频">High Frequency</option>
+                    <option value="中频">Medium Frequency</option>
+                    <option value="低频">Low Frequency</option>
+                </select>
+                <button class="btn btn-primary" id="searchBtn">Search</button>
+                <button class="btn btn-secondary" id="resetBtn">Reset</button>
+            </div>
+            
+            <!-- 词组表格 -->
+            <div class="phrase-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll"></th>
+                            <th>ID</th>
+                            <th>Phrase</th>
+                            <th>Definition</th>
+                            <th>Example</th>
+                            <th>Category</th>
+                            <th>Frequency</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 表格数据将通过后端渲染 -->
+                        <tr th:each="phrase : ${phraseList}">
+                            <td><input type="checkbox" class="phraseCheckbox" th:value="${phrase.id}"></td>
+                            <td th:text="${phrase.id}"></td>
+                            <td th:text="${phrase.phrase}"></td>
+                            <td th:text="${phrase.meaning}"></td>
+                            <td th:text="${phrase.example}"></td>
+                            <td th:text="${phrase.category}"></td>
+                            <td th:text="${phrase.source}"></td>
+                            <td class="phrase-actions">
+                                <button class="btn-edit" th:data-id="${phrase.id}">Edit</button>
+                                <button class="btn-delete" th:data-id="${phrase.id}">Delete</button>
+                            </td>
+                        </tr>
+                        <!-- 默认数据，在无后端数据时显示 -->
+                        <tr>
+                            <td><input type="checkbox" class="phraseCheckbox" value="1"></td>
+                            <td>1</td>
+                            <td>in charge of</td>
+                            <td>Responsible</td>
+                            <td>She is in charge of the project.</td>
+                            <td>Daily Life</td>
+                            <td>High Frequency</td>
+                            <td class="phrase-actions">
+                                <button class="btn-edit" data-id="1">Edit</button>
+                                <button class="btn-delete" data-id="1">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="phraseCheckbox" value="2"></td>
+                            <td>2</td>
+                            <td>look forward to</td>
+                            <td>Looking forward to</td>
+                            <td>I look forward to meeting you.</td>
+                            <td>日常</td>
+                            <td>高频</td>
+                            <td class="phrase-actions">
+                                <button class="btn-edit" data-id="2">Edit</button>
+                                <button class="btn-delete" data-id="2">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="phraseCheckbox" value="3"></td>
+                            <td>3</td>
+                            <td>make a decision</td>
+                            <td>Make a decision</td>
+                            <td>We need to make a decision quickly.</td>
+                            <td>Business English</td>
+                            <td>Medium Frequency</td>
+                            <td class="phrase-actions">
+                                <button class="btn-edit" data-id="3">Edit</button>
+                                <button class="btn-delete" data-id="3">Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            <div class="pagination">
+                <button class="page-btn" id="prevPage">Previous</button>
+                <span id="pageNumbers">
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                </span>
+                <button class="page-btn" id="nextPage">Next</button>
+                <span class="pagination-info ml-3">Page 1 of 10</span>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 添加词组模态框 -->
+    <div class="modal fade" id="addPhraseModal" tabindex="-1" role="dialog" aria-labelledby="addPhraseModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addPhraseModalLabel">Add Phrase</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addPhraseForm">
+                        <div class="form-group">
+                            <label for="phrase" class="form-label">Phrase</label>
+                            <input type="text" class="form-control" id="phrase" name="phrase" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="definition" class="form-label">Definition</label>
+                            <textarea class="form-control" id="definition" name="definition" required rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="example" class="form-label">Example</label>
+                            <textarea class="form-control" id="example" name="example" required rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-control" id="category" name="category" required>
+                                <option value="日常">Daily Life</option>
+                                <option value="商务">Business English</option>
+                                <option value="学术">Academic English</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="frequency" class="form-label">Frequency</label>
+                            <select class="form-control" id="frequency" name="frequency" required>
+                                <option value="高频">High Frequency</option>
+                                <option value="中频">Medium Frequency</option>
+                                <option value="低频">Low Frequency</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="savePhrase()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 编辑词组模态框 -->
+    <div class="modal fade" id="editPhraseModal" tabindex="-1" role="dialog" aria-labelledby="editPhraseModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPhraseModalLabel">Edit Phrase</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="editPhraseForm">
+                        <input type="hidden" id="editPhraseId" name="id">
+                        <div class="form-group">
+                            <label for="editPhrase" class="form-label">Phrase</label>
+                            <input type="text" class="form-control" id="editPhrase" name="phrase" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editDefinition" class="form-label">Definition</label>
+                            <textarea class="form-control" id="editDefinition" name="definition" required rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="editExample" class="form-label">Example</label>
+                            <textarea class="form-control" id="editExample" name="example" required rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCategory" class="form-label">Category</label>
+                            <select class="form-control" id="editCategory" name="category" required>
+                                <option value="日常">Daily Life</option>
+                                <option value="商务">Business English</option>
+                                <option value="学术">Academic English</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editFrequency" class="form-label">Frequency</label>
+                            <select class="form-control" id="editFrequency" name="frequency" required>
+                                <option value="高频">High Frequency</option>
+                                <option value="中频">Medium Frequency</option>
+                                <option value="低频">Low Frequency</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="updatePhrase()">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 批量导入模态框 -->
+    <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importModalLabel">Batch Import Phrases</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Upload Excel File</label>
+                        <input type="file" class="form-control-file" id="importFile" accept=".xlsx,.xls">
+                        <small class="form-text text-muted">Please upload an Excel file containing phrases, definitions, and examples</small>
+                    </div>
+                    <div class="form-group">
+                        <a href="/Englishion/phrase/template" class="btn btn-secondary">Download Import Template</a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="importPhrases()">Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Select all/unselect all functionality
+        $('#selectAll').on('change', function() {
+            const isChecked = $(this).prop('checked');
+            $('.phraseCheckbox').prop('checked', isChecked);
+            updateBatchDeleteButtonState();
+        });
+        
+        // Update select all state when individual checkbox changes
+        $('.phraseCheckbox').on('change', function() {
+            updateBatchDeleteButtonState();
+            
+            // 检查是否所有单个复选框都被选中
+            const totalCheckboxes = $('.phraseCheckbox').length;
+            const checkedCheckboxes = $('.phraseCheckbox:checked').length;
+            $('#selectAll').prop('checked', totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes);
+        });
+        
+        // Update batch delete button state
+        function updateBatchDeleteButtonState() {
+            const hasChecked = $('.phraseCheckbox:checked').length > 0;
+            $('#batchDeleteBtn').prop('disabled', !hasChecked);
+        }
+
+        // Save new phrase
+        function savePhrase() {
+            // 获取表单数据
+            const formData = {
+                phrase: $('#phrase').val(),
+                definition: $('#definition').val(),
+                example: $('#example').val(),
+                category: $('#category').val(),
+                frequency: $('#frequency').val()
+            };
+
+            // AJAX调用后端API保存词组
+            $.ajax({
+                url: '/Englishion/phrase/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    if (response.code === 200 && response.data) {
+                        alert('Phrase added successfully!');
+                        $('#addPhraseModal').modal('hide');
+                        $('#addPhraseForm')[0].reset();
+                        refreshPhraseTable();
+                    } else {
+                        alert('Failed to add: ' + (response.message || 'Unknown error'));
+                    }
+                },
+                error: function() {
+                    alert('Failed to add, please try again later');
+                }
+            });
+        }
+
+        // Edit phrase
+        function editPhrase(button) {
+            // 获取词组ID
+            const id = $(button).data('id');
+            
+            // 获取当前行的数据
+            const row = $(button).closest('tr');
+            const phrase = row.find('td:nth-child(3)').text();
+            const definition = row.find('td:nth-child(4)').text();
+            const example = row.find('td:nth-child(5)').text();
+            const category = row.find('td:nth-child(6)').text();
+            const frequency = row.find('td:nth-child(7)').text();
+
+            // 填充编辑表单
+            $('#editPhraseId').val(id);
+            $('#editPhrase').val(phrase);
+            $('#editDefinition').val(definition);
+            $('#editExample').val(example);
+            $('#editCategory').val(category);
+            $('#editFrequency').val(frequency);
+
+            // 显示编辑模态框
+            $('#editPhraseModal').modal('show');
+        }
+
+        // Update phrase
+        function updatePhrase() {
+            // 获取表单数据
+            const formData = {
+                id: $('#editPhraseId').val(),
+                phrase: $('#editPhrase').val(),
+                definition: $('#editDefinition').val(),
+                example: $('#editExample').val(),
+                category: $('#editCategory').val(),
+                frequency: $('#editFrequency').val()
+            };
+
+            // AJAX调用后端API更新词组
+            $.ajax({
+                url: '/Englishion/phrase/update',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    if (response.code === 200 && response.data) {
+                        alert('Phrase updated successfully!');
+                        $('#editPhraseModal').modal('hide');
+                        refreshPhraseTable();
+                    } else {
+                        alert('Failed to update: ' + (response.message || 'Unknown error'));
+                    }
+                },
+                error: function() {
+                    alert('Failed to update, please try again later');
+                }
+            });
+        }
+
+        // Delete phrase
+        function deletePhrase(button) {
+            if (confirm('Are you sure you want to delete this phrase? This action cannot be undone!')) {
+                const id = $(button).data('id');
+                const row = $(button).closest('tr');
+
+                // AJAX调用后端API删除词组
+                $.ajax({
+                    url: '/Englishion/phrase/delete/' + id,
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.code === 200 && response.data) {
+                            alert('Phrase deleted successfully!');
+                            row.remove();
+                        } else {
+                            alert('Failed to delete: ' + (response.message || 'Unknown error'));
+                        }
+                    },
+                    error: function() {
+                        alert('Failed to delete, please try again later');
+                    }
+                });
+            }
+        }
+
+        // Batch delete phrases
+        function batchDeletePhrases() {
+            const selectedIds = $('.phraseCheckbox:checked').map(function() {
+                return $(this).val();
+            }).get();
+            
+            if (selectedIds.length === 0) {
+                alert('Please select phrases to delete');
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete the selected ${selectedIds.length} phrases? This action cannot be undone!`)) {
+                // AJAX调用后端API批量删除词组
+                $.ajax({
+                    url: '/Englishion/phrase/batchDelete',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(selectedIds),
+                    success: function(response) {
+                        if (response.code === 200 && response.data) {
+                            alert('Batch deletion successful!');
+                            // 移除选中的行
+                            $('.phraseCheckbox:checked').closest('tr').remove();
+                            // 重置全选框
+                            $('#selectAll').prop('checked', false);
+                            updateBatchDeleteButtonState();
+                        } else {
+                            alert('Failed to delete: ' + (response.message || 'Unknown error'));
+                        }
+                    },
+                    error: function() {
+                        alert('Failed to delete, please try again later');
+                    }
+                });
+            }
+        }
+
+        // Batch import phrases
+        function importPhrases() {
+            const fileInput = $('#importFile')[0];
+            if (fileInput.files.length === 0) {
+                alert('Please select a file to import');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            // Show import process notification
+            alert('Importing, please wait...');
+            
+            // AJAX调用后端API导入词组
+            $.ajax({
+                url: '/Englishion/phrase/batchImport',
+                type: 'POST',
+                processData: false,
+                contentType: false,
+                data: formData,
+                success: function(response) {
+                    if (response.code === 200 && response.data) {
+                        alert(`Import successful! Successfully imported ${response.data} phrases`);
+                        $('#importModal').modal('hide');
+                        $('#importFile').val('');
+                        refreshPhraseTable();
+                    } else {
+                        alert('Failed to import: ' + (response.message || 'Unknown error'));
+                    }
+                },
+                error: function() {
+                    alert('Failed to import, please try again later');
+                }
+            });
+        }
+
+        // Batch export phrases
+        function batchExportPhrases() {
+            // 检查是否有选中的词组
+            const selectedIds = $('.phraseCheckbox:checked').map(function() {
+                return $(this).val();
+            }).get();
+            
+            let exportUrl = '/Englishion/phrase/export';
+            
+            if (selectedIds.length > 0) {
+                // 导出选中的词组
+                exportUrl += '?ids=' + selectedIds.join(',');
+            }
+            
+            // 触发文件下载
+            window.location.href = exportUrl;
+        }
+
+        // Refresh phrase table
+        function refreshPhraseTable() {
+            // 这里可以实现完整的表格刷新逻辑
+            // 简单实现：刷新整个页面
+            location.reload();
+        }
+
+        // Search phrases
+        function searchPhrases() {
+            const keyword = $('#searchInput').val();
+            const category = $('#categoryFilter').val();
+            const frequency = $('#frequencyFilter').val();
+            
+            // AJAX调用后端API搜索词组
+            $.ajax({
+                url: '/Englishion/phrase/search',
+                type: 'GET',
+                data: { 
+                    keyword: keyword,
+                    category: category,
+                    frequency: frequency
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        console.log('搜索结果：', response.data);
+                        alert('Found ' + response.data.length + ' phrases');
+                        // 实际项目中应该根据搜索结果更新表格内容
+                    } else {
+                        alert('Failed to search: ' + (response.message || 'Unknown error'));
+                    }
+                },
+                error: function() {
+                    alert('Failed to search, please try again later');
+                }
+            });
+        }
+
+        // Reset search conditions
+        function resetSearch() {
+            $('#searchInput').val('');
+            $('#categoryFilter').val('');
+            $('#frequencyFilter').val('');
+        }
+
+        // Pagination function
+        function goToPage(pageNum) {
+            console.log('跳转到第', pageNum, '页');
+            // In a real project, this should call the backend API to get data for the corresponding page
+            alert(`Going to page ${pageNum}`);
+        }
+
+        // Bind events after page loads
+        $(document).ready(function() {
+            // 绑定搜索按钮点击事件
+            $('#searchBtn').click(searchPhrases);
+            
+            // 绑定重置按钮点击事件
+            $('#resetBtn').click(resetSearch);
+            
+            // 绑定刷新按钮点击事件
+            $('#refreshBtn').click(refreshPhraseTable);
+            
+            // 绑定批量导入按钮点击事件
+            $('#batchImportBtn').click(function() {
+                $('#importModal').modal('show');
+            });
+            
+            // 绑定批量导出按钮点击事件
+            $('#batchExportBtn').click(batchExportPhrases);
+            
+            // 绑定批量删除按钮点击事件
+            $('#batchDeleteBtn').click(batchDeletePhrases);
+            
+            // 使用事件委托为编辑按钮添加点击事件
+            $(document).on('click', '.btn-edit', function() {
+                editPhrase(this);
+            });
+            
+            // 使用事件委托为删除按钮添加点击事件
+            $(document).on('click', '.btn-delete', function() {
+                deletePhrase(this);
+            });
+            
+            // 使用事件委托为分页按钮添加点击事件
+            $(document).on('click', '.page-btn:not(#prevPage):not(#nextPage)', function() {
+                const pageNum = $(this).text();
+                goToPage(pageNum);
+            });
+            
+            // 上一页按钮点击事件（使用事件委托）
+            $(document).on('click', '#prevPage', function() {
+                const activePage = $('.page-btn.active');
+                if (activePage && activePage.length > 0) {
+                    const currentPage = parseInt(activePage.text());
+                    if (currentPage > 1) {
+                        goToPage(currentPage - 1);
+                    }
+                }
+            });
+            
+            // 下一页按钮点击事件（使用事件委托）
+            $(document).on('click', '#nextPage', function() {
+                const activePage = $('.page-btn.active');
+                if (activePage && activePage.length > 0) {
+                    const currentPage = parseInt(activePage.text());
+                    const totalPages = 10; // 实际项目中应该从后端获取
+                    if (currentPage < totalPages) {
+                        goToPage(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 按回车键触发搜索
+            $('#searchInput').keypress(function(e) {
+                if (e.key === 'Enter') {
+                    searchPhrases();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

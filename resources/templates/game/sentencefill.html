@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Completion - English Learning Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5E60CE',
+                        secondary: '#73DACA',
+                        accent: '#FF9E00',
+                        dark: '#2B2D42',
+                        light: '#F8F9FA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .answer-option {
+                transition: all 0.3s ease;
+            }
+            .answer-option:hover {
+                transform: translateY(-2px);
+            }
+            .correct-answer {
+                animation: correctPulse 0.5s ease-in-out;
+            }
+            .wrong-answer {
+                animation: shake 0.5s ease-in-out;
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+        }
+    </style>
+    <style>
+        body {
+            background-color: #F8F9FA;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(94, 96, 206, 0.05) 0%, transparent 25%),
+                radial-gradient(circle at 75% 75%, rgba(115, 218, 202, 0.05) 0%, transparent 25%);
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            stroke-linecap: round;
+        }
+        
+        .sentence-highlight {
+            background: linear-gradient(transparent 60%, rgba(115, 218, 202, 0.3) 40%);
+            display: inline;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-pencil text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-dark">Sentence Completion</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="score-display" class="font-semibold text-primary">
+                    Score: <span id="score">0</span>
+                </div>
+                <button id="settings-btn" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-cog text-gray-500"></i>
+                </button>
+                <a href="/Englishion/game/list" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-arrow-left text-gray-500"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主游戏区域 -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+        <!-- 游戏信息 -->
+        <div class="mb-8">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-dark">Current Progress</h2>
+                        <p class="text-sm text-gray-500">Question: <span id="current-question">1</span>/<span id="total-questions">10</span></p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-dark">Time Remaining</h2>
+                        <p id="time-left" class="text-sm text-gray-500">60s</p>
+                        </div>
+                        <div class="relative">
+                            <svg class="w-16 h-16 progress-ring" viewBox="0 0 36 36">
+                                <path
+                                    class="progress-ring-background" 
+                                    stroke="#E5E7EB"
+                                    fill="none"
+                                    stroke-width="3"
+                                    d="M18 2.0845
+                                        a 15.9155 15.9155 0 0 1 0 31.831
+                                        a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <path
+                                    id="progress-ring-circle"
+                                    class="progress-ring-circle"
+                                    stroke="#5E60CE"
+                                    fill="none"
+                                    stroke-width="3"
+                                    d="M18 2.0845
+                                        a 15.9155 15.9155 0 0 1 0 31.831
+                                        a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span id="timer-text" class="text-primary font-bold">60</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏说明 -->
+                <div id="game-instruction" class="bg-light rounded-lg p-4 mb-6">
+                    <h3 class="font-medium text-dark mb-2">Game Rules</h3>
+                    <p class="text-sm text-gray-600">Read the sentence and choose the most appropriate word from the options to fill in the blank and complete the sentence.</p>
+                </div>
+                
+                <!-- 句子显示 -->
+                <div id="sentence-container" class="mb-8">
+                    <h3 id="current-sentence" class="text-xl md:text-2xl font-medium text-dark leading-relaxed fade-in">
+                        I want to ______ my English skills by practicing every day.
+                    </h3>
+                    <p id="sentence-hint" class="mt-3 text-sm text-gray-500 hidden">
+                        <i class="fa fa-lightbulb-o text-accent mr-1"></i> Hint: This word means "improve" or "enhance"
+                    </p>
+                </div>
+                
+                <!-- 答案选项 -->
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex flex-wrap gap-4 justify-between items-center">
+                    <div>
+                        <button id="hint-btn" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm">
+                            <i class="fa fa-lightbulb-o text-accent mr-1"></i> Hint (2 times)
+                        </button>
+                    </div>
+                    <div>
+                        <button id="next-btn" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium hidden">
+                            Next Question
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏统计 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500">Correct Answers</h4>
+                        <p id="correct-answers" class="text-2xl font-bold text-secondary">0</p>
+                    </div>
+                    <div class="p-3 bg-secondary/10 rounded-full">
+                        <i class="fa fa-check text-secondary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500">Wrong Answers</h4>
+                        <p id="wrong-answers" class="text-2xl font-bold text-red-500">0</p>
+                    </div>
+                    <div class="p-3 bg-red-500/10 rounded-full">
+                        <i class="fa fa-times text-red-500 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500">Correct Streak</h4>
+                        <p id="streak-count" class="text-2xl font-bold text-accent">0</p>
+                    </div>
+                    <div class="p-3 bg-accent/10 rounded-full">
+                        <i class="fa fa-fire text-accent text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 游戏结束模态框 -->
+    <div id="game-over-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="inline-block p-4 bg-primary/10 rounded-full mb-4">
+                    <i class="fa fa-certificate text-primary text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-dark mb-2">Game Completed!</h2>
+                <p class="text-gray-500 mb-6">Congratulations on completing the sentence completion challenge</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-light rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Final Score</p>
+                        <p id="final-score" class="text-3xl font-bold text-primary">0</p>
+                    </div>
+                    <div class="bg-light rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Accuracy Rate</p>
+                        <p id="accuracy-rate" class="text-3xl font-bold text-secondary">0%</p>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <p class="text-sm text-gray-500 mb-2">Detailed Statistics</p>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="bg-gray-50 p-2 rounded">Correct: <span id="stat-correct">0</span></div>
+                        <div class="bg-gray-50 p-2 rounded">Wrong: <span id="stat-wrong">0</span></div>
+                        <div class="bg-gray-50 p-2 rounded">Max Streak: <span id="stat-max-streak">0</span></div>
+                        <div class="bg-gray-50 p-2 rounded">Time: <span id="stat-time">0s</span></div>
+                    </div>
+                </div>
+                
+                <button id="restart-btn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium mb-3">
+                    Restart
+                </button>
+                <button id="close-modal-btn" class="w-full py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                    Back to Game List
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-dark">Game Settings</h2>
+                <button id="close-settings-btn" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Number of Questions</label>
+                <select id="questions-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                    <option value="5">5 Questions</option>
+                    <option value="10" selected>10 Questions</option>
+                    <option value="15">15 Questions</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty Level</label>
+                <select id="difficulty-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Time per Question</label>
+                <select id="time-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                    <option value="30">30s</option>
+                    <option value="60" selected>60s</option>
+                    <option value="90">90s</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center mb-6">
+                <input type="checkbox" id="sound-toggle" checked class="mr-2">
+                <label for="sound-toggle" class="text-sm text-gray-700">Sound Effects</label>
+            </div>
+            
+            <button id="save-settings-btn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                Save Settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据和状态
+        const gameState = {
+            score: 0,
+            currentQuestionIndex: 0,
+            totalQuestions: 10,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            streakCount: 0,
+            maxStreak: 0,
+            hintsRemaining: 2,
+            timePerQuestion: 60,
+            timeRemaining: 60,
+            timer: null,
+            startTime: null,
+            totalTime: 0,
+            soundEnabled: true,
+            questions: [
+                {
+                    sentence: "I want to ______ my English skills by practicing every day.",
+                    blank: "improve",
+                    options: ["improve", "increase", "develop", "grow"],
+                    hint: "This word means \"improve\" or \"enhance\""
+                },
+                {
+                    sentence: "She always ______ to help others when they are in need.",
+                    blank: "offers",
+                    options: ["offers", "gives", "provides", "presents"],
+                    hint: "This word means to offer help voluntarily"
+                },
+                {
+                    sentence: "The teacher ______ the students to study hard for the exam.",
+                    blank: "encourages",
+                    options: ["encourages", "suggests", "advises", "recommends"],
+                    hint: "This word means to give confidence or support"
+                },
+                {
+                    sentence: "Reading books is a good way to ______ your vocabulary.",
+                    blank: "expand",
+                    options: ["expand", "extend", "increase", "enlarge"],
+                    hint: "This word means to make range or quantity larger"
+                },
+                {
+                    sentence: "They ______ to meet at the park at 3 o'clock.",
+                    blank: "agreed",
+                    options: ["agreed", "accepted", "approved", "allowed"],
+                    hint: "This word means to reach a consensus"
+                },
+                {
+                    sentence: "The museum ______ many interesting artifacts from ancient civilizations.",
+                    blank: "exhibits",
+                    options: ["exhibits", "displays", "shows", "presents"],
+                    hint: "This word means to publicly display items"
+                },
+                {
+                    sentence: "It's important to ______ a balance between work and rest.",
+                    blank: "maintain",
+                    options: ["maintain", "keep", "hold", "preserve"],
+                    hint: "This word means to maintain a certain state"
+                },
+                {
+                    sentence: "The new technology will ______ the way we communicate.",
+                    blank: "change",
+                    options: ["change", "alter", "transform", "modify"],
+                    hint: "This word means to make things different"
+                },
+                {
+                    sentence: "Children should be taught to ______ the environment.",
+                    blank: "protect",
+                    options: ["protect", "defend", "guard", "safeguard"],
+                    hint: "This word means to keep from harm"
+                },
+                {
+                    sentence: "The project was ______ completed ahead of schedule.",
+                    blank: "successfully",
+                    options: ["successfully", "effectively", "efficiently", "properly"],
+                    hint: "This word means in a successful manner"
+                }
+            ],
+            currentQuestion: null
+        };
+
+        // DOM 元素
+        const elements = {
+            currentSentence: document.getElementById('current-sentence'),
+            sentenceHint: document.getElementById('sentence-hint'),
+            optionsContainer: document.getElementById('options-container'),
+            scoreDisplay: document.getElementById('score'),
+            currentQuestion: document.getElementById('current-question'),
+            totalQuestions: document.getElementById('total-questions'),
+            timeLeft: document.getElementById('time-left'),
+            timerText: document.getElementById('timer-text'),
+            progressRingCircle: document.getElementById('progress-ring-circle'),
+            hintBtn: document.getElementById('hint-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            correctAnswers: document.getElementById('correct-answers'),
+            wrongAnswers: document.getElementById('wrong-answers'),
+            streakCount: document.getElementById('streak-count'),
+            gameOverModal: document.getElementById('game-over-modal'),
+            finalScore: document.getElementById('final-score'),
+            accuracyRate: document.getElementById('accuracy-rate'),
+            statCorrect: document.getElementById('stat-correct'),
+            statWrong: document.getElementById('stat-wrong'),
+            statMaxStreak: document.getElementById('stat-max-streak'),
+            statTime: document.getElementById('stat-time'),
+            restartBtn: document.getElementById('restart-btn'),
+            closeModalBtn: document.getElementById('close-modal-btn'),
+            settingsBtn: document.getElementById('settings-btn'),
+            settingsModal: document.getElementById('settings-modal'),
+            closeSettingsBtn: document.getElementById('close-settings-btn'),
+            questionsSelect: document.getElementById('questions-select'),
+            difficultySelect: document.getElementById('difficulty-select'),
+            timeSelect: document.getElementById('time-select'),
+            soundToggle: document.getElementById('sound-toggle'),
+            saveSettingsBtn: document.getElementById('save-settings-btn')
+        };
+
+        // Initialize game
+        function initGame() {
+            // Shuffle questions order
+            gameState.questions = shuffleArray(gameState.questions);
+            
+            // Set first question
+            gameState.currentQuestion = gameState.questions[0];
+            
+            // Record start time
+            gameState.startTime = new Date();
+            
+            updateDisplay();
+            startTimer();
+            setupEventListeners();
+        }
+
+        // Update display
+        function updateDisplay() {
+            // Update question display
+            elements.currentSentence.textContent = gameState.currentQuestion.sentence;
+            elements.sentenceHint.textContent = gameState.currentQuestion.hint;
+            
+            // Reset options area
+            elements.optionsContainer.innerHTML = '';
+            
+            // Shuffle options order
+            const shuffledOptions = shuffleArray([...gameState.currentQuestion.options]);
+            
+            // Create option buttons
+            shuffledOptions.forEach(option => {
+                const optionElement = document.createElement('button');
+                optionElement.className = 'answer-option px-4 py-3 border border-gray-300 rounded-lg text-left hover:border-primary transition-all';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectAnswer(optionElement, option));
+                elements.optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update statistics
+            elements.scoreDisplay.textContent = gameState.score;
+            elements.currentQuestion.textContent = gameState.currentQuestionIndex + 1;
+            elements.totalQuestions.textContent = gameState.totalQuestions;
+            elements.correctAnswers.textContent = gameState.correctAnswers;
+            elements.wrongAnswers.textContent = gameState.wrongAnswers;
+            elements.streakCount.textContent = gameState.streakCount;
+            elements.hintBtn.textContent = `Hint (${gameState.hintsRemaining} times)`;
+            
+            // Hide next question button
+            elements.nextBtn.classList.add('hidden');
+            elements.sentenceHint.classList.add('hidden');
+            
+            // Reset progress ring
+            updateProgressRing();
+        }
+
+        // Update progress ring
+        function updateProgressRing() {
+            const radius = 15.9155;
+            const circumference = radius * 2 * Math.PI;
+            const progress = gameState.timeRemaining / gameState.timePerQuestion;
+            const dashoffset = circumference * (1 - progress);
+            
+            elements.progressRingCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+            elements.progressRingCircle.style.strokeDashoffset = dashoffset;
+        }
+
+        // Start timer
+        function startTimer() {
+            gameState.timeRemaining = gameState.timePerQuestion;
+            updateTimerDisplay();
+            
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timeRemaining--;
+                updateTimerDisplay();
+                
+                if (gameState.timeRemaining <= 0) {
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            elements.timeLeft.textContent = `${gameState.timeRemaining}s`;
+            elements.timerText.textContent = gameState.timeRemaining;
+            updateProgressRing();
+            
+            // Add warning color when time is less than 10 seconds
+            if (gameState.timeRemaining <= 10) {
+                elements.progressRingCircle.classList.add('text-red-500');
+                elements.progressRingCircle.classList.remove('text-primary');
+                elements.timerText.classList.add('text-red-500');
+                elements.timerText.classList.remove('text-primary');
+            } else {
+                elements.progressRingCircle.classList.add('text-primary');
+                elements.progressRingCircle.classList.remove('text-red-500');
+                elements.timerText.classList.add('text-primary');
+                elements.timerText.classList.remove('text-red-500');
+            }
+        }
+
+        // Handle time up
+        function handleTimeUp() {
+            clearInterval(gameState.timer);
+            
+            // Mark all options as disabled
+            const allOptions = elements.optionsContainer.querySelectorAll('.answer-option');
+            allOptions.forEach(option => {
+                option.disabled = true;
+                option.classList.add('opacity-70', 'cursor-not-allowed');
+                
+                // Highlight correct answer
+                if (option.textContent === gameState.currentQuestion.blank) {
+                    option.classList.add('bg-green-100', 'border-green-500');
+                }
+            });
+            
+            gameState.wrongAnswers++;
+            gameState.streakCount = 0;
+            
+            // Show next question button
+            elements.nextBtn.classList.remove('hidden');
+        }
+
+        // Select answer
+        function selectAnswer(optionElement, selectedOption) {
+            clearInterval(gameState.timer);
+            
+            // Disable all options
+            const allOptions = elements.optionsContainer.querySelectorAll('.answer-option');
+            allOptions.forEach(option => {
+                option.disabled = true;
+                option.classList.add('opacity-70', 'cursor-not-allowed');
+            });
+            
+            // Check if answer is correct
+            if (selectedOption === gameState.currentQuestion.blank) {
+                // Correct answer
+                optionElement.classList.add('bg-green-100', 'border-green-500', 'correct-answer');
+                
+                // Update score (base score + combo bonus + time bonus)
+                const baseScore = 10;
+                const comboBonus = Math.min(gameState.streakCount * 2, 50);
+                const timeBonus = Math.floor((gameState.timeRemaining / gameState.timePerQuestion) * 10);
+                const questionScore = baseScore + comboBonus + timeBonus;
+                
+                gameState.score += questionScore;
+                gameState.correctAnswers++;
+                gameState.streakCount++;
+                gameState.maxStreak = Math.max(gameState.maxStreak, gameState.streakCount);
+                
+                // Update sentence display, highlight correct answer in blank
+                const filledSentence = gameState.currentQuestion.sentence.replace('______', `<span class="sentence-highlight font-semibold">${gameState.currentQuestion.blank}</span>`);
+                elements.currentSentence.innerHTML = filledSentence;
+            } else {
+                // Wrong answer
+                optionElement.classList.add('bg-red-100', 'border-red-500', 'wrong-answer');
+                
+                // Highlight correct answer
+                allOptions.forEach(option => {
+                    if (option.textContent === gameState.currentQuestion.blank) {
+                        option.classList.add('bg-green-100', 'border-green-500');
+                    }
+                });
+                
+                gameState.wrongAnswers++;
+                gameState.streakCount = 0;
+                
+                // Update sentence display, highlight correct answer in blank
+                const filledSentence = gameState.currentQuestion.sentence.replace('______', `<span class="sentence-highlight font-semibold">${gameState.currentQuestion.blank}</span>`);
+                elements.currentSentence.innerHTML = filledSentence;
+            }
+            
+            // Update display
+            elements.scoreDisplay.textContent = gameState.score;
+            elements.correctAnswers.textContent = gameState.correctAnswers;
+            elements.wrongAnswers.textContent = gameState.wrongAnswers;
+            elements.streakCount.textContent = gameState.streakCount;
+            
+            // Show next question button
+            elements.nextBtn.classList.remove('hidden');
+        }
+
+        // Use hint
+        function useHint() {
+            if (gameState.hintsRemaining > 0) {
+                gameState.hintsRemaining--;
+                elements.hintBtn.textContent = `Hint (${gameState.hintsRemaining} times)`;
+                elements.sentenceHint.classList.remove('hidden');
+                
+                // Deduct points for using hint
+                gameState.score = Math.max(0, gameState.score - 5);
+                elements.scoreDisplay.textContent = gameState.score;
+            }
+        }
+
+        // Next question
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex < gameState.totalQuestions) {
+                // There are more questions
+                gameState.currentQuestion = gameState.questions[gameState.currentQuestionIndex];
+                updateDisplay();
+                startTimer();
+            } else {
+                // Game over
+                endGame();
+            }
+        }
+
+        // End game
+        function endGame() {
+            // Calculate total time
+            const endTime = new Date();
+            gameState.totalTime = Math.floor((endTime - gameState.startTime) / 1000);
+            
+            // Calculate accuracy
+            const totalAttempts = gameState.correctAnswers + gameState.wrongAnswers;
+            const accuracy = totalAttempts > 0 ? Math.round((gameState.correctAnswers / totalAttempts) * 100) : 0;
+            
+            // Update statistics
+            elements.finalScore.textContent = gameState.score;
+            elements.accuracyRate.textContent = `${accuracy}%`;
+            elements.statCorrect.textContent = gameState.correctAnswers;
+            elements.statWrong.textContent = gameState.wrongAnswers;
+            elements.statMaxStreak.textContent = gameState.maxStreak;
+            elements.statTime.textContent = `${gameState.totalTime}s`;
+            
+            // Show game over modal
+            elements.gameOverModal.classList.remove('hidden');
+            
+            // Save score to backend
+            saveScore();
+        }
+
+        // Save score
+        function saveScore() {
+            fetch('/Englishion/game/game/save-score', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    score: gameState.score,
+                    gameType: 'sentence-fill',
+                    correctCount: gameState.correctAnswers,
+                    wrongCount: gameState.wrongAnswers,
+                    maxStreak: gameState.maxStreak,
+                    totalTime: gameState.totalTime
+                })
+            }).catch(error => {
+                console.error('Failed to save score:', error);
+            });
+        }
+
+        // Restart game
+        function restartGame() {
+            gameState.score = 0;
+            gameState.currentQuestionIndex = 0;
+            gameState.correctAnswers = 0;
+            gameState.wrongAnswers = 0;
+            gameState.streakCount = 0;
+            gameState.maxStreak = 0;
+            gameState.hintsRemaining = 2;
+            
+            // Reshuffle questions order
+            gameState.questions = shuffleArray(gameState.questions);
+            gameState.currentQuestion = gameState.questions[0];
+            
+            // Reset start time
+            gameState.startTime = new Date();
+            
+            elements.gameOverModal.classList.add('hidden');
+            updateDisplay();
+            startTimer();
+        }
+
+        // Apply settings
+        function applySettings() {
+            const questions = parseInt(elements.questionsSelect.value);
+            const time = parseInt(elements.timeSelect.value);
+            const soundEnabled = elements.soundToggle.checked;
+            
+            // Update game settings
+            gameState.totalQuestions = questions;
+            gameState.timePerQuestion = time;
+            gameState.soundEnabled = soundEnabled;
+            
+            elements.settingsModal.classList.add('hidden');
+        }
+
+        // Shuffle array (Fisher-Yates algorithm)
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            elements.hintBtn.addEventListener('click', useHint);
+            elements.nextBtn.addEventListener('click', nextQuestion);
+            
+            elements.restartBtn.addEventListener('click', restartGame);
+            elements.closeModalBtn.addEventListener('click', () => {
+                window.location.href = '/Englishion/game/list';
+            });
+            
+            elements.settingsBtn.addEventListener('click', () => {
+                elements.settingsModal.classList.remove('hidden');
+            });
+            
+            elements.closeSettingsBtn.addEventListener('click', () => {
+                elements.settingsModal.classList.add('hidden');
+            });
+            
+            elements.saveSettingsBtn.addEventListener('click', applySettings);
+            
+            // Close modal when clicking outside
+            elements.gameOverModal.addEventListener('click', (e) => {
+                if (e.target === elements.gameOverModal) {
+                    elements.gameOverModal.classList.add('hidden');
+                }
+            });
+            
+            elements.settingsModal.addEventListener('click', (e) => {
+                if (e.target === elements.settingsModal) {
+                    elements.settingsModal.classList.add('hidden');
+                }
+            });
+        }
+
+        // Start game
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

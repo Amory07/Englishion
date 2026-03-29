@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game List - English Learning Games</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5E60CE',
+                        secondary: '#73DACA',
+                        accent: '#FF9E00',
+                        dark: '#2B2D42',
+                        light: '#F8F9FA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .game-card {
+                transition: all 0.3s ease;
+            }
+            .game-card:hover {
+                transform: translateY(-5px);
+            }
+            .game-card:hover .game-image {
+                transform: scale(1.05);
+            }
+            .fade-in {
+                animation: fadeIn 0.8s ease-in-out;
+            }
+            .scale-in {
+                animation: scaleIn 0.5s ease-out;
+            }
+        }
+    </style>
+    <style>
+        body {
+            background-color: #F8F9FA;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(94, 96, 206, 0.05) 0%, transparent 25%),
+                radial-gradient(circle at 80% 70%, rgba(115, 218, 202, 0.05) 0%, transparent 25%),
+                radial-gradient(circle at 40% 80%, rgba(255, 158, 0, 0.05) 0%, transparent 25%);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .game-image {
+            transition: transform 0.5s ease;
+        }
+        
+        .bg-game-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%235e60ce' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen bg-game-pattern">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-gamepad text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-dark">English Learning Game Center</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <a th:href="@{/}" class="px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fa fa-home mr-1"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 页面标题 -->
+        <div class="text-center mb-12 fade-in">
+            <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-dark mb-3">Discover Fun English Learning Games</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Make your English learning more fun and effective through these interactive games. Challenge yourself and improve your skills!</p>
+        </div>
+
+        <!-- 游戏分类标签 -->
+        <div class="flex flex-wrap justify-center gap-3 mb-10">
+            <button id="all-games" class="px-5 py-2 bg-primary text-white rounded-full shadow-sm font-medium scale-in" style="animation-delay: 0.1s">
+                All Games
+            </button>
+            <button id="vocabulary-games" class="px-5 py-2 bg-white text-gray-700 rounded-full shadow-sm font-medium hover:bg-gray-50 transition-colors scale-in" style="animation-delay: 0.2s">
+                Vocabulary Games
+            </button>
+            <button id="grammar-games" class="px-5 py-2 bg-white text-gray-700 rounded-full shadow-sm font-medium hover:bg-gray-50 transition-colors scale-in" style="animation-delay: 0.3s">
+                Grammar Games
+            </button>
+            <button id="sentence-games" class="px-5 py-2 bg-white text-gray-700 rounded-full shadow-sm font-medium hover:bg-gray-50 transition-colors scale-in" style="animation-delay: 0.4s">
+                Sentence Games
+            </button>
+        </div>
+
+        <!-- 游戏卡片网格 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- 游戏卡片 1 - Phrase Chain -->
+            <div class="game-card bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl vocabulary-games sentence-games scale-in" style="animation-delay: 0.1s">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF9E00'/%3E%3Cstop offset='1' stop-color='%235E60CE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='400' fill='url(%23c)'/%3E%3Cg fill='%23fff' fill-opacity='0.2'%3E%3Cpath d='M769 201L1037 248v17H735V201h34zm0-136L1068 159V18H735v47h34zm-100 38L937 317v17H635V203h34zm-100-136L968 221V18H635v47h34z'/%3E%3Cpath d='M201 350L-37 400v-63l238-47v47zm0-136L238 229v-63L0 159v47l201 44zm100 38L437 400v-63l-136-30v47zm100-136L338 229v-63l136-23v47L301 183v47zm100 38L637 400v-63L436 300v47l100 24zm100-136L538 229v-63l238-37v47L501 183v47zM301 74L37 100v63l264 60v-63zm100 136L437 300v63L301 337v-63zm100-136L338 176v63l136 16v-63L401 74v63zm100 136L637 300v63L436 350v-63l100-18zm100-136L538 176v63l238 29v-63L501 100v63zM101 201L-26 229v63l127 23v-63zm100 136L237 400v-63L101 337v-63zm100-136L138 229v63l163 30v-63L201 159v42zm-100-100L-32 159v63l133 33v-63zM301 201L137 229v63l164 30v-63zm-100-100L38 159v63l163 33v-63zM501 201L337 229v63l164 30v-63zm-100-100L238 159v63l163 26v-63zM701 201L537 229v63l164 30v-63zm-100-100L438 159v63l163 19v-63zM901 201L737 229v63l164 30v-63zm-100-100L638 159v63l163 12v-63zM501 74L437 87v63l64 15v-63zm100 0L538 87v63l163 8v-63zM701 74L637 87v63l64 8v-63zm100 0L738 87v63l163 1v-63zM301 74L237 87v63l64 15v-63zm-100 0L138 87v63l163 22v-63zM101 74L37 87v63l64 29v-63zM101 350L-63 383v-63l164-26v63zm100 0L37 383v-63l64-33v63zm100 0L137 383v-63l64-37v63zm300 0L337 383v-63l64-37v63zm100 0L437 383v-63l64-33v63zm100 0L537 383v-63l64-26v63zM0 0h800v400H0z'/%3E%3C/g%3E%3C/svg%3E" alt="词组接龙" class="game-image w-full h-full object-cover" loading="lazy">
+                    <div class="absolute top-3 right-3 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">
+Hot
+                    </div>
+                </div>
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-3 py-1 bg-accent/10 text-accent text-xs font-medium rounded-full">Combined Game</span>
+                        <div class="flex items-center text-amber-400">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <span class="ml-1 text-xs text-gray-500">(4.9)</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-dark mb-2">词组接龙</h3>
+                    <p class="text-gray-600 text-sm mb-4">Connect phrases by starting a new phrase with the last word of the previous one. Train your vocabulary association skills.</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa fa-users mr-1"></i>
+                            <span>542 participants</span>
+                        </div>
+                        <a href="/Englishion/game/phrasechain" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm">
+                            Start Game
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏卡片 2 - Sentence Fill -->
+            <div class="game-card bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl sentence-games scale-in" style="animation-delay: 0.2s">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2373DACA'/%3E%3Cstop offset='1' stop-color='%235E60CE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='400' fill='url(%23b)'/%3E%3Cg fill='%23fff' fill-opacity='0.2'%3E%3Cpath d='M769 201L1037 248v17H735V201h34zm0-136L1068 159V18H735v47h34zm-100 38L937 317v17H635V203h34zm-100-136L968 221V18H635v47h34z'/%3E%3Cpath d='M201 350L-37 400v-63l238-47v47zm0-136L238 229v-63L0 159v47l201 44zm100 38L437 400v-63l-136-30v47zm100-136L338 229v-63l136-23v47L301 183v47zm100 38L637 400v-63L436 300v47l100 24zm100-136L538 229v-63l238-37v47L501 183v47zM301 74L37 100v63l264 60v-63zm100 136L437 300v63L301 337v-63zm100-136L338 176v63l136 16v-63L401 74v63zm100 136L637 300v63L436 350v-63l100-18zm100-136L538 176v63l238 29v-63L501 100v63zM101 201L-26 229v63l127 23v-63zm100 136L237 400v-63L101 337v-63zm100-136L138 229v63l163 30v-63L201 159v42zm-100-100L-32 159v63l133 33v-63zM301 201L137 229v63l164 30v-63zm-100-100L38 159v63l163 33v-63zM501 201L337 229v63l164 30v-63zm-100-100L238 159v63l163 26v-63zM701 201L537 229v63l164 30v-63zm-100-100L438 159v63l163 19v-63zM901 201L737 229v63l164 30v-63zm-100-100L638 159v63l163 12v-63zM501 74L437 87v63l64 15v-63zm100 0L538 87v63l163 8v-63zM701 74L637 87v63l64 8v-63zm100 0L738 87v63l163 1v-63zM301 74L237 87v63l64 15v-63zm-100 0L138 87v63l163 22v-63zM101 74L37 87v63l64 29v-63zM101 350L-63 383v-63l164-26v63zm100 0L37 383v-63l64-33v63zm100 0L137 383v-63l64-37v63zm300 0L337 383v-63l64-37v63zm100 0L437 383v-63l64-33v63zm100 0L537 383v-63l64-26v63zM0 0h800v400H0z'/%3E%3C/g%3E%3C/svg%3E" alt="Sentence Fill" class="game-image w-full h-full object-cover" loading="lazy">
+                </div>
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs font-medium rounded-full">Sentence Game</span>
+                        <div class="flex items-center text-amber-400">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-o"></i>
+                            <span class="ml-1 text-xs text-gray-500">(4.0)</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-dark mb-2">句子填空</h3>
+                    <p class="text-gray-600 text-sm mb-4">Complete sentences by choosing the most appropriate words. Improve your grammar comprehension and vocabulary application skills.</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa fa-users mr-1"></i>
+                            <span>876 participants</span>
+                        </div>
+                        <a href="/Englishion/game/sentencefill" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm">
+                            开始游戏
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏卡片 3 - Phrase Chain (New Version) -->
+            <div class="game-card bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl vocabulary-games scale-in" style="animation-delay: 0.3s">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cdefs%3E%3ClinearGradient id='d' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235E60CE'/%3E%3Cstop offset='1' stop-color='%23FF9E00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='400' fill='url(%23d)'/%3E%3Cg fill='%23fff' fill-opacity='0.2'%3E%3Cpath d='M769 201L1037 248v17H735V201h34zm0-136L1068 159V18H735v47h34zm-100 38L937 317v17H635V203h34zm-100-136L968 221V18H635v47h34z'/%3E%3Cpath d='M201 350L-37 400v-63l238-47v47zm0-136L238 229v-63L0 159v47l201 44zm100 38L437 400v-63l-136-30v47zm100-136L338 229v-63l136-23v47L301 183v47zm100 38L637 400v-63L436 300v47l100 24zm100-136L538 229v-63l238-37v47L501 183v47zM301 74L37 100v63l264 60v-63zm100 136L437 300v63L301 337v-63zm100-136L338 176v63l136 16v-63L401 74v63zm100 136L637 300v63L436 350v-63l100-18zm100-136L538 176v63l238 29v-63L501 100v63zM101 201L-26 229v63l127 23v-63zm100 136L237 400v-63L101 337v-63zm100-136L138 229v63l163 30v-63L201 159v42zm-100-100L-32 159v63l133 33v-63zM301 201L137 229v63l164 30v-63zm-100-100L38 159v63l163 33v-63zM501 201L337 229v63l164 30v-63zm-100-100L238 159v63l163 26v-63zM701 201L537 229v63l164 30v-63zm-100-100L438 159v63l163 19v-63zM901 201L737 229v63l164 30v-63zm-100-100L638 159v63l163 12v-63zM501 74L437 87v63l64 15v-63zm100 0L538 87v63l163 8v-63zM701 74L637 87v63l64 8v-63zm100 0L738 87v63l163 1v-63zM301 74L237 87v63l64 15v-63zm-100 0L138 87v63l163 22v-63zM101 74L37 87v63l64 29v-63zM101 350L-63 383v-63l164-26v63zm100 0L37 383v-63l64-33v63zm100 0L137 383v-63l64-37v63zm300 0L337 383v-63l64-37v63zm100 0L437 383v-63l64-33v63zm100 0L537 383v-63l64-26v63zM0 0h800v400H0z'/%3E%3C/g%3E%3C/svg%3E" alt="Phrase Chain (New Version)" class="game-image w-full h-full object-cover" loading="lazy">
+                    <div class="absolute top-3 right-3 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">
+                        New Game
+                    </div>
+                </div>
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-3 py-1 bg-accent/10 text-accent text-xs font-medium rounded-full">综合游戏</span>
+                        <div class="flex items-center text-amber-400">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-half-o"></i>
+                            <span class="ml-1 text-xs text-gray-500">(4.5)</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-dark mb-2">词组接龙（新版）</h3>
+                    <p class="text-gray-600 text-sm mb-4">An upgraded phrase chain game with more challenges and fun. Enhance your English vocabulary through gameplay.</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa fa-users mr-1"></i>
+                            <span>321 participants</span>
+                        </div>
+                        <a href="/Englishion/game/phrasesolitaire" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm">
+                            开始游戏
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏统计 -->
+        <div class="mt-16 bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-xl font-bold text-dark mb-6 text-center">Game Leaderboard</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-full">
+                    <thead>
+                        <tr class="border-b border-gray-200">
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">排名</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">游戏</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">最高得分</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">玩家</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">日期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-3 text-sm text-gray-900"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent text-white font-bold text-xs">1</span></td>
+                            <td class="px-4 py-3 text-sm text-gray-900">Game Master</td>
+                            <td class="px-4 py-3 text-sm font-medium text-primary">2,450</td>
+                            <td class="px-4 py-3 text-sm text-gray-900">Zhang San</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">2024-01-15</td>
+                        </tr>
+                        <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-3 text-sm text-gray-900"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-400 text-white font-bold text-xs">2</span></td>
+                            <td class="px-4 py-3 text-sm text-gray-900">Phrase Chain</td>
+                            <td class="px-4 py-3 text-sm font-medium text-primary">1,890</td>
+                            <td class="px-4 py-3 text-sm text-gray-900">Li Si</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">2024-01-14</td>
+                        </tr>
+                        <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-3 text-sm text-gray-900"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-700 text-white font-bold text-xs">3</span></td>
+                            <td class="px-4 py-3 text-sm text-gray-900">Sentence Fill</td>
+                            <td class="px-4 py-3 text-sm font-medium text-primary">1,560</td>
+                            <td class="px-4 py-3 text-sm text-gray-900">Wang Wu</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">2024-01-13</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8 mt-16">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa fa-gamepad text-primary text-xl"></i>
+                        <h3 class="text-lg font-bold">English Learning Game Center</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm">Make English learning fun and effective</p>
+                </div>
+                <div class="flex flex-col items-center md:items-end">
+                    <div class="flex gap-4 mb-2">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-question-circle"></i> Help Center
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-book"></i> User Guide
+                        </a>
+                    </div>
+                    <p class="text-gray-500 text-xs">© 2024 Englishion 版权所有</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 游戏分类标签切换
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = {
+                'all-games': null,
+                'vocabulary-games': 'vocabulary-games',
+                'grammar-games': 'grammar-games',
+                'sentence-games': 'sentence-games'
+            };
+            
+            // 添加标签点击事件
+            Object.keys(tabs).forEach(tabId => {
+                const tab = document.getElementById(tabId);
+                if (tab) {
+                    tab.addEventListener('click', () => {
+                        // 更新标签样式
+                        Object.keys(tabs).forEach(id => {
+                            const currentTab = document.getElementById(id);
+                            if (currentTab) {
+                                if (id === tabId) {
+                                    currentTab.classList.remove('bg-white', 'text-gray-700');
+                                    currentTab.classList.add('bg-primary', 'text-white');
+                                } else {
+                                    currentTab.classList.remove('bg-primary', 'text-white');
+                                    currentTab.classList.add('bg-white', 'text-gray-700');
+                                }
+                            }
+                        });
+                        
+                        // 显示/隐藏游戏卡片
+                        const gameCards = document.querySelectorAll('.game-card');
+                        const category = tabs[tabId];
+                        
+                        gameCards.forEach(card => {
+                            if (!category || card.classList.contains(category)) {
+                                card.style.display = 'block';
+                                // 添加动画效果
+                                setTimeout(() => {
+                                    card.style.opacity = '1';
+                                    card.style.transform = 'translateY(0)';
+                                }, 50);
+                            } else {
+                                card.style.opacity = '0';
+                                card.style.transform = 'translateY(20px)';
+                                setTimeout(() => {
+                                    card.style.display = 'none';
+                                }, 300);
+                            }
+                        });
+                    });
+                }
+            });
+            
+            // 模拟加载用户的游戏统计
+            loadUserStats();
+        });
+        
+        // 加载用户游戏统计
+        function loadUserStats() {
+            // 这里可以通过AJAX从后端获取用户的游戏统计数据
+            // 现在只是模拟数据展示
+            console.log('加载用户游戏统计数据');
+        }
+    </script>
+</body>
+</html>
